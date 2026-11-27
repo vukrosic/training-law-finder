@@ -180,9 +180,10 @@ two questions in one message:
 1. **Share it in the gallery?** On yes, open one pull request that adds `drafts/<slug>/` (without the PDF,
    which git ignores) and one row to [GALLERY.md](../GALLERY.md): title, author, problem, score 1, and a link
    to the draft folder. Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for the branch and the PR text.
-2. **Record the formula on the leaderboard?** Only if gates 1-3 passed. On yes, run
-   `core/score.py <problem> drafts/<slug>/formula.py --name <name> --author <student> --record` and put the
-   scores.jsonl change in the same pull request.
+2. **Record the formula on the leaderboard?** Only if gates 1-3 passed. On yes, copy `formula.py` to
+   `problems/<problem>/formulas/<name>.py`, run `python3 core/score.py <problem> problems/<problem>/formulas/<name>.py
+   --author <student> --record` and `python3 core/leaderboard.py <problem>`, and put the formula, scores.jsonl
+   and LEADERBOARD.md in the same pull request.
 
 A negative-result paper can go in the gallery; its formula does not go on the leaderboard.
 
