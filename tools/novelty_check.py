@@ -39,6 +39,7 @@ SLICE_REL = 0.15       # gate B: and at least this share of that slice's best le
 SLICE_HURT = 0.01      # gate B: no other slice may get worse than the reference by more than this
 MIN_ROWS = 5
 MAX_SHARE = 2 / 3
+WEAK_MARGIN = 0.002    # a pass by less than this past its threshold is reported as weak
 
 
 def slice_columns(problem, rows):
@@ -115,13 +116,15 @@ def sha(path):
 
 
 def profile(problem, path, rows, cols, cache):
-    key = f"{sha(path)}|{len(rows)}|{','.join(cols)}"
+    key = f"v2|{sha(path)}|{len(rows)}|{','.join(cols)}"
     if key in cache:
         return dict(cache[key], path=rel(path))
     f = load_module(path, "f_" + sha(path))
-    res = {"path": rel(path), "constants": getattr(f, "CONSTANTS", None), "slices": {}}
+    res = {"path": rel(path), "constants": getattr(f, "CONSTANTS", None), "slices": {}, "groups": {}}
     for c in cols:
-        res["slices"][c] = round(held_out(problem, f, rows, c)[0], 5)
+        m, per = held_out(problem, f, rows, c)
+        res["slices"][c] = round(m, 5)
+        res["groups"][c] = sorted(per)
     res["pred"] = [round(p, 5) for p in in_sample_predictions(problem, f, rows)]
     cache[key] = res
     return dict(res)
@@ -171,14 +174,18 @@ def main():
     # gate 1A: better under the constants rule on score 1
 
     # gate 1B: fixes one slice the leaderboard fails on, without hurting the others
-    wins = []
+    # a slice with one held-out group is one test, not a pattern: it is shown but cannot pass gate 1B
+    wins, single = [], []
     for c in cols:
         if c == g:
             continue
         best = min(board, key=lambda p: p["slices"][c])
         need = max(SLICE_GAIN, SLICE_REL * best["slices"][c], PER_CONSTANT * max(0, k - (best["constants"] or 0)))
         if best["slices"][c] - cand["slices"][c] >= need:
-            wins.append((c, best, need))
+            if len(cand["groups"][c]) < 2:
+                single.append((c, cand["groups"][c]))
+            else:
+                wins.append((c, best, need))
     hurt = [c for c in cols if cand["slices"][c] - ref["slices"][c] > (SLICE_HURT if c != g else PER_CONSTANT)]
     hurt_off = [c for c in hurt if c != g]
 
@@ -192,9 +199,11 @@ def main():
     if wins:
         for c, best, need in wins:
             lines.append(f"  slice {c}: {cand['slices'][c]:.4f} vs best leaderboard {best['slices'][c]:.4f} ({best['path']}), needed a drop of {need:.4f}")
-    lines.append(f"Gate 1B (fixes a slice the leaderboard fails on): {'PASS' if gate_b else 'fail'}."
+    for c, gs in single:
+        lines.append(f"  slice {c} improves enough, but only one group ({', '.join(gs)}) is held out on it, so it cannot pass gate 1B")
+    lines.append(f"Gate 1B (fixes a slice with 2 or more held-out groups that the leaderboard fails on): {'PASS' if gate_b else 'fail'}."
                  + (f" Worse than the reference on: {', '.join(hurt)}." if hurt else "")
-                 + ("" if wins else " No slice improves enough."))
+                 + ("" if wins or single else " No slice improves enough."))
 
     # gate 1C: simpler with the same accuracy (fewer constants, ranked score no worse)
     gate_c = k < (ref["constants"] or 0) and ranked(cand, g) <= ranked(ref, g) and not hurt_off
@@ -217,26 +226,40 @@ def main():
     if abl:
         ka = abl["constants"] or 0
         need = PER_CONSTANT * max(1, k - ka)
-        col = g if (gate_a or gate_c or not wins) else wins[0][0]
+        col = wins[0][0] if (gate_b and not gate_a) else g   # the column the claim rests on
         drop = abl["slices"][col] - cand["slices"][col]
-        gate3 = drop >= need if not gate_c else True
+        only_c = gate_c and not (gate_a or gate_b)
+        gate3 = drop >= need or only_c
         lines.append(f"Gate 3 (removing the new part costs >= {need:.4f} on {col}): {'PASS' if gate3 else 'fail'}. "
                      f"Ablation {abl['slices'][col]:.4f}, candidate {cand['slices'][col]:.4f}, drop {drop:.4f}."
-                     + (" (gate 1C: a simpler formula needs no ablation)" if gate_c else ""))
+                     + (" (passes through gate 1C alone: a simpler formula needs no ablation)" if only_c and drop < need else ""))
     else:
         gate3 = False
         lines.append("Gate 3: fail, no --ablation file given (the candidate with its new part removed).")
 
     gate1 = gate_a or gate_b or gate_c
     ok = gate1 and gate2 and gate3
+    # how far past its threshold the gate that passed is; a pass by a hair is weak
+    margins = []
+    if gate_a:
+        margins.append(ranked(ref, g) - MARGIN_A - ranked(cand, g))
+    if gate_b:
+        margins += [best["slices"][c] - cand["slices"][c] - need for c, best, need in wins]
+    if gate_c:
+        margins.append(ranked(ref, g) - ranked(cand, g))
+    weak = ok and max(margins) < WEAK_MARGIN
     lines += ["", f"Gates 1-3: {'PASS' if ok else 'FAIL'} (gate 1 via {'A' if gate_a else 'B' if gate_b else 'C' if gate_c else 'none'}). "
               "Gates 4-6 (literature, claims, limits) are checked by hand, see agents/novelty.md."]
+    if ok:
+        lines.append(f"Margin past the threshold: {max(margins):.4f}." + (
+            f" WEAK: under {WEAK_MARGIN}. Say \"weak\" in the abstract and Limits; a fixed number chosen by"
+            " looking at scores could account for it." if weak else ""))
     print("\n".join(lines))
     if a.out:
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
         json.dump({"problem": a.problem, "slices": cols, "reference": ref["path"],
                    "formulas": [{x: p[x] for x in ("path", "constants", "slices")} for p in board + [cand] + ([abl] if abl else [])],
-                   "gate_1a": gate_a, "gate_1b": gate_b, "gate_1c": gate_c, "gate_2": gate2, "gate_3": gate3, "pass": ok},
+                   "gate_1a": gate_a, "gate_1b": gate_b, "gate_1c": gate_c, "gate_2": gate2, "gate_3": gate3, "pass": ok, "weak": weak},
                   open(a.out, "w"), indent=1)
     sys.exit(0 if ok else 1)
 

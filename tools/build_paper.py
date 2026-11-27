@@ -11,16 +11,20 @@ Checks before the build:
 2. filled     no \\fillme{...} left in paper.tex
 3. cites      paper.tex cites tlf2026repo (this repo) and rosic2026forgetting (the published forgetting paper)
 4. AI line    paper.tex says it was written by an AI agent and not checked by a person
-5. novelty    NOVELTY.md has the line "Gates 1-6: PASS", or the paper is titled as a negative result
+5. novelty    NOVELTY.md has the line "Gates 1-6: PASS", or the paper is titled as a negative result; if
+              results/novelty.json marks the pass as weak, the abstract says "weak"
 6. range      NOVELTY.md names the problem ("Problem: forgetting") and the Limits section of paper.tex holds
               every number of the "Tested range:" line of problems/<problem>/README.md
-7. claims     every claim in CLAIMS.md reproduces (tools/verify_claims.py)
+7. listed     every number with 3 or more decimals in the text of paper.tex (not in math, not a rule
+              number such as 0.005) is in the number column of CLAIMS.md
+8. claims     every claim in CLAIMS.md reproduces (tools/verify_claims.py)
 
 The build writes work/build/<slug>/ (git ignores work/), copies the PDF to drafts/<slug>/paper.pdf (git
 ignores *.pdf) and always writes work/build/<slug>-source.zip: the files to upload to Overleaf or arXiv.
 It uses latexmk, else pdflatex + bibtex, else tectonic. With none of them it says how to get a PDF.
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -31,6 +35,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STYLE = os.path.join(ROOT, "templates", "neurips")
 AI_LINE = "AI draft, not checked by a person."
+RULE_NUMBERS = {"0.005", "0.002", "0.010", "0.0050", "0.0020"}   # constants rule, gate margins (agents/novelty.md)
 
 
 def check(folder, draft):
@@ -57,8 +62,32 @@ def check(folder, draft):
     negative = re.search(r"\\title\{[^}]*\b(negative|did not|does not|fails?|no new)\b", body, re.I)
     if "Gates 1-6: PASS" not in nov and not negative:
         errs.append('novelty: NOVELTY.md has no line "Gates 1-6: PASS"; without it the paper must be titled as a negative result')
+    nj = os.path.join(folder, "results", "novelty.json")
+    if os.path.exists(nj) and json.load(open(nj)).get("weak"):
+        ab = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", body, re.S)
+        if not ab or "weak" not in ab.group(1).lower():
+            errs.append('weak: results/novelty.json says the gates passed by under 0.002; the abstract must say "weak"')
     errs += check_range(body, nov)
+    errs += check_listed(body, open(os.path.join(folder, "CLAIMS.md")).read())
     return errs
+
+
+def check_listed(body, claims):
+    text = body.split("\\begin{document}", 1)[-1]
+    text = re.sub(r"\\(includegraphics|input|bibliography\w*)(\[[^\]]*\])?\{[^}]*\}", "", text)
+    # formulas (math mode) and the repo's fixed rule numbers are not measured claims
+    text = re.sub(r"\\begin\{(equation|align|gather)\*?\}.*?\\end\{\1\*?\}|\$\$.*?\$\$|\$[^$]*\$|\\\[.*?\\\]", "", text, flags=re.S)
+    found = set(re.findall(r"(?<![\w.])\d+\.\d{3,}", text)) - RULE_NUMBERS
+    listed = set()
+    for ln in claims.splitlines():
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) >= 3:
+            listed |= set(re.findall(r"\d+\.\d+", cells[2]))
+    missing = sorted(found - listed, key=float)
+    if missing:
+        return [f"listed: numbers in paper.tex that are not a row of CLAIMS.md: {', '.join(missing[:12])}"
+                + (" ..." if len(missing) > 12 else "")]
+    return []
 
 
 def numbers(text):

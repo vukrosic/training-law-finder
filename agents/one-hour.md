@@ -51,6 +51,10 @@ python3 tools/clock.py stage "formula search"
 | 52-57 | Check and build | verify_claims passes, PDF built, paper read once from the start |
 | 57-60 | Report | short report to the student |
 
+The plan is a ceiling. A test agent finished in 15 minutes. If you are ahead, do not score more candidates
+to fill the time: spend it on gate 4 (open pull requests and issues, more arXiv queries on the new term) and
+on the quick-win checks of the gates stage. More candidates make a chance win more likely.
+
 ### 0-3 min: start and machine
 
 ```bash
@@ -158,6 +162,8 @@ to be known, or to come from a mistake. Before NOVELTY.md, check these and write
 - **Worse slices.** List every slice where the new formula is worse than the reference, with both numbers
   (for example "weight decay 0.0469 to 0.0527"). They go in the abstract or Limits, not only in a table.
 - **Tries.** How many candidates you scored before this one. Under 10 is fine, but say it.
+- **Chosen numbers.** Any number you fixed by comparing scores (an exponent tried at a few values) counts in
+  `CONSTANTS`. Then rerun novelty_check. If it prints WEAK, the abstract says "weak".
 - **Gate 4, in full.** Search for the new part itself, not only the topic: its form ("learning rate inside
   the window", "integrated learning rate") in the repo files and on arXiv.
 

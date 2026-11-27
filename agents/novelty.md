@@ -19,11 +19,14 @@ python3 tools/novelty_check.py <problem> drafts/<slug>/formula.py --ablation dra
 `ablation.py` is the new formula with the new part removed (the term set to zero, or the old form put back).
 "Leaderboard" means every formula in `problems/<problem>/scores.jsonl` plus the reported variants in
 `problems/<problem>/known/`. A "slice" holds out one value of one setting at a time: width (that is score 1),
-layers, steps, peak learning rate, weight decay, window and so on.
+layers, steps, peak learning rate, weight decay, window and so on. The **reference** is the leaderboard or
+`known/` formula with the lowest ranked score, not the ★ formula: for forgetting it is now
+`known/end_z2_no_depth.py` (9 constants, ranked 0.0892).
 
 | Gate | Passes when | Checked by |
 |---|---|---|
-| 1. Better | **A** ranked score (score 1 + 0.005 per constant) at least 0.002 below the best leaderboard formula, and no other slice more than 0.01 worse; or **B** one slice at least max(0.01, 15% of the best leaderboard error on it, 0.005 per extra constant) better than every leaderboard formula, without hurting any slice; or **C** fewer constants than the reference, a ranked score no worse, and no slice hurt | novelty_check |
+| 1. Better | **A** ranked score (score 1 + 0.005 per constant) at least 0.002 below the best leaderboard formula, and no other slice more than 0.01 worse; or **B** one slice with 2 or more held-out groups at least max(0.01, 15% of the best leaderboard error on it, 0.005 per extra constant) better than every leaderboard formula, without hurting any slice; or **C** fewer constants than the reference, a ranked score no worse, and no slice hurt | novelty_check |
+| (weak) | the gate that passed did so by less than 0.002 past its threshold; novelty_check prints WEAK, and build_paper then requires "weak" in the abstract | novelty_check, build_paper |
 | 2. Not a refit | in-sample predictions differ from every leaderboard formula with the same or fewer constants by at least half the noise floor | novelty_check |
 | 3. The new part matters | removing it costs at least 0.005 per constant it adds, on width (gate 1A) or on the slice it fixes (1B) | novelty_check |
 | 4. Not already known | none of the sources below reports the same rule with a number; you searched the literature and wrote `LITERATURE.md` | you |
@@ -35,6 +38,12 @@ layers, steps, peak learning rate, weight decay, window and so on.
 - **Refitting the constants** of a known formula, or rewriting it in another form that gives the same
   predictions (gate 2 catches this: ln(a) + ln(b) for ln(ab), a constant moved into another, a reparameterization).
 - **A win only in-sample.** Every claim is held-out: score 1 or a slice from novelty_check.
+- **A fixed number chosen by comparing scores** (for example an exponent tried at 1, 3/4 and 1/2) is a fitted
+  constant: count it in `CONSTANTS`. Only numbers fixed before any score was seen (a normalizer such as 8e-3,
+  a number from a paper) are free.
+- **A slice with one held-out group.** If a setting has two values and one holds more than 2/3 of the rows
+  (window: A has 275 of 375), only the small group is held out. That is one test, not a pattern, so it cannot
+  pass gate 1B; a term for that setting has to win on width (gate 1A or 1C).
 - **A term that buys less than 0.005 per constant** on width or on the slice it is for.
 - **A win on a group of fewer than 5 rows.** novelty_check never holds such groups out; do not quote them.
 - **Using a measured column** (one that is read from the run, not set before it). `core/score.py` hides them; do

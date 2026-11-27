@@ -29,7 +29,10 @@ other groups score far worse here (cumulative weight decay: 0.8012). Each score 
    (arXiv:2509.25380): kept = exp(-wd × S) / (1 + (r S)^q), weight decay acting next to the learning-rate sum
    S. Not tested by us.
 2. **Window position.** The formula has no term for when the facts were shown. Window slice 0.1002 for end_z2
-   and 0.1216 for end_z3; the published paper gives 8.5 points.
+   and 0.1216 for end_z3; the published paper gives 8.5 points. Only window B is held out on that slice (A has
+   275 of 375 runs), so it cannot pass gate 1B alone: a window term must win on width. The learning rate during
+   the window is not a column: rebuild it from sched, steps, warmup, peak, min_lr_frac and fwlo/fwhi with the
+   schedule code of `families/llm/testbed-facts-v1/env/train.py`. The 26 crw runs lack their restart settings.
 3. **Minimum learning rate.** min_lr_frac slice 0.0553 for end_z2 and 0.0897 for end_z3: the end_z3 terms help
    on width but hurt here.
 4. **The curve inside the run.** Fitted on end points, the error on readings inside the run is 8.0 points
