@@ -30,6 +30,31 @@ reproducible.
 - **The lowest score 1**: the most accurate formula, whatever its constants (forgetting: end_z3, 12
   constants, 0.0366). Say which of the three you mean every time you write "best".
 
+## When others work on the repo too
+
+Many students and their agents may work on this repo at the same time. Three rules keep the work from
+colliding and give each person credit for what they found first (tested with four simulated users on
+2026-11-27; nobody needed to talk to anybody):
+
+1. **Read the claims and findings before choosing.** In the "what is known" stage, before the starting
+   question is fixed, read every open pull request, drafts included: a draft pull request is someone's claim
+   on a question. Also read every finding (`findings/` and `python3 tools/start.py`, where the repo has them).
+   A claimed question is still open to you: read the claim and write in NOTES.md how yours differs. A result
+   already in a finding or a pull request, found again within the noise floor, is a confirmation of theirs,
+   not a new result.
+2. **Open a draft pull request naming your question,** as soon as the starting question is chosen and before
+   you measure, so others see it. With nothing to add yet, an empty commit is enough:
+   `git switch -c <student>-<slug> && git commit --allow-empty -m "claim: <the question>" && git push -u origin HEAD && gh pr create --draft --title "claim: <the question>" --body "<one line: the question and how it differs from the closest claim>"`.
+   When the question changes, change the title (`gh pr edit --title`). Mark the pull request ready only when
+   it is done: drafts are never merged or credited. A draft with no commit for 14 days expires.
+3. **Credit goes by first push.** The time of a result is the server time of the first push that contains
+   it, not the commit date (which can be set by hand) and not the merge date. Push each result file as soon
+   as it exists.
+
+These pushes are outward-facing, so they need the student's yes: ask in the first message. Without a yes
+(or when the student is away), skip rules 2 and 3, keep rule 1, and say in the report that no claim was
+opened.
+
 ## What you make
 
 ```text
@@ -90,7 +115,8 @@ time nice -n 10 python3 core/score.py forgetting problems/forgetting/formulas/en
 
 Send the student one short message and keep working without waiting: "Starting. If the run finds a new
 rule, it ends in a paper: which name should go on it as the author? If it finds no new rule, you get the
-measured result in notes, not a paper."
+measured result in notes, not a paper. May I open a draft pull request that names my question, so others
+working on the repo see it, and push results to it as I go?"
 If no answer comes by the writing stage, use the name from `git config user.name`, or "Student" when it is
 empty, and say so in the report so they can change it. A student who is away answers no to every question
 of the report: nothing is shared, recorded or sent until they say yes.
@@ -138,9 +164,11 @@ found a pull request with its own idea only after the search):
 gh pr list --repo vukrosic/training-law-finder --state open; gh issue list --repo vukrosic/training-law-finder
 ```
 
-Read each one about your problem (`gh pr view <n> --repo vukrosic/training-law-finder`). Without `gh`, open
+Read each one about your problem (`gh pr view <n> --repo vukrosic/training-law-finder`), drafts included,
+and every finding where the repo has them ("When others work on the repo too", rule 1). Without `gh`, open
 https://github.com/vukrosic/training-law-finder/pulls. Then write DONE.md: one line per known rule, open pull
-request and open question. Run at
+request, finding and open question. Once the starting question is chosen, open the draft pull request that
+names it, if the student said yes (rule 2). Run at
 least three arXiv searches on the relation you have in mind. Use two terms per query (three or more often
 return nothing), `abs:` for the abstract, `%22...%22` around a phrase, and wait 3 s between queries. The API is slow: an empty answer
 after under a minute is a timeout, not "no papers" (the helper waits 90 s and retries twice). These returned
@@ -326,7 +354,8 @@ with a docstring giving its score, so the next run starts from it.
   time. If a stage runs over, take the time from the next stage, never from gates or checks.
 - **No paper without the gates.** No preprint, PDF or drafts folder unless all six gates pass.
 - **No recording, no pushing.** Do not run `core/score.py --record`, commit, push or open a pull request
-  without the student's yes (the questions of the report).
+  without the student's yes: the claim question of the first message covers only the draft pull request and
+  its pushes; the questions of the report cover the rest.
 - **No training** unless the student asks for it.
 - **The student talks.** When the student writes, answer in at most three sentences and continue. If they
   change the problem or the question, write it in NOTES.md and go back to that stage with the time left.
