@@ -52,7 +52,7 @@ listed as open and say that this paper answers it.
 
 Read all of these before the formula search starts, and write what each already reports to `work/<slug>/DONE.md`:
 
-1. `problems/<problem>/README.md`, sections "Known open parts" and "Published work to beat".
+1. `agents/directions.md` (open gaps) and `problems/<problem>/README.md`, sections "Known open parts" and "Published work to beat".
 2. `problems/<problem>/LEADERBOARD.md` and the docstring of every file in `problems/<problem>/formulas/` and `known/`.
 3. For forgetting: `drafts/forgetting-rules/paper.tex` (the published paper, Zenodo DOI 10.5281/zenodo.24575889)
    and `drafts/forgetting-rules/NEXT-STEPS.md`. For other problems: any folder in `drafts/` or `papers/` about it.
@@ -78,9 +78,8 @@ These are reported with numbers. Finding them again is not new.
   the power law in steps of Chang et al. 2024, and the learning-rate moving average of Bergsma et al. 2026.
 - Picking the run with the lowest S finds the best schedule as often as the formula (NEXT-STEPS check 5).
 
-Open with no formula yet (fair targets): the amount of the window effect (the window slice, about 0.10 for
-end_z2), weight decay 0 held out, the whole curve inside the run, the peak direction at width 64, wide and
-shallow models.
+Open with no formula yet (fair targets): the list in [directions.md](directions.md), first of all weight decay
+(including the idea kept = exp(-wd × S) / (1 + (r S)^q), not tested yet) and the window position.
 
 When a draft reports a formula that is not added to the leaderboard, add it to `problems/<problem>/known/`
 so the next search does not report it again.

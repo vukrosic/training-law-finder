@@ -89,7 +89,8 @@ For forgetting on 2026-11-27 the largest are the window slice (about 0.10 to 0.1
 
 ### 6-12 min: what is known
 
-Read the gate-4 sources of [novelty.md](novelty.md#gate-4-where-to-look) and write DONE.md: one line per known
+Read the gate-4 sources of [novelty.md](novelty.md#gate-4-where-to-look) and the open gaps in
+[directions.md](directions.md), then write DONE.md: one line per known
 rule and per open question. Run at least three arXiv searches on the rule you have in mind:
 
 ```bash
@@ -99,7 +100,7 @@ curl -s "https://export.arxiv.org/api/query?search_query=all:%22forgetting%22+AN
 
 Write LITERATURE.md: the 3 to 5 closest papers, one line each with the arXiv id, what they predict and how
 your target differs. Then choose the target in one sentence, for example "a term for when the facts were shown
-fixes the window slice". It must be an open question in DONE.md, not a known rule.
+fixes the window slice". It must be an open question in DONE.md or directions.md, not a known rule.
 
 ### 12-35 min: formula search
 
@@ -174,14 +175,23 @@ in one line.
 
 Tell the student in under 10 short lines: the title, the rule in one sentence, score 1 against the best
 leaderboard formula, which gates passed, the PDF path, the minutes used, and what is not checked. Then ask
-whether they want the draft committed, a pull request, or the formula recorded on the leaderboard.
+two questions in one message:
+
+1. **Share it in the gallery?** On yes, open one pull request that adds `drafts/<slug>/` (without the PDF,
+   which git ignores) and one row to [GALLERY.md](../GALLERY.md): title, author, problem, score 1, and a link
+   to the draft folder. Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for the branch and the PR text.
+2. **Record the formula on the leaderboard?** Only if gates 1-3 passed. On yes, run
+   `core/score.py <problem> drafts/<slug>/formula.py --name <name> --author <student> --record` and put the
+   scores.jsonl change in the same pull request.
+
+A negative-result paper can go in the gallery; its formula does not go on the leaderboard.
 
 ## Hard rules
 
 - **The clock.** At 60 minutes, stop and report what exists, even unfinished, with the real time. If a stage
   runs over, take the time from the next stage, never from gates or checks.
 - **No recording, no pushing.** Do not run `core/score.py --record`, commit, push or open a pull request
-  without the student's yes.
+  without the student's yes (the two questions of the report).
 - **No training** unless the student asks for it.
 - **The student talks.** When the student writes, answer in at most three sentences and continue. If they
   change the problem or the target, go back to that stage with the minutes left.
