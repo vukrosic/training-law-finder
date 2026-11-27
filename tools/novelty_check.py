@@ -209,25 +209,20 @@ def main():
     gate_c = k < (ref["constants"] or 0) and ranked(cand, g) <= ranked(ref, g) and not hurt_off
     lines.append(f"Gate 1C (fewer constants, ranked score no worse than the reference, no slice worse by > {SLICE_HURT}): {'PASS' if gate_c else 'fail'}.")
 
-    # gate 2: not the same predictions as a known formula (a refit or a rewrite of it)
+    # gate 2 (CREDIT.md): a repeat when the mean absolute prediction gap to any listed formula with the same or
+    # fewer constants is under the full noise floor. Matching a bigger formula with fewer constants is a
+    # simplification (gate 1C) and counts as new.
     floor = getattr(problem, "FLOOR", 0.0)
     dup = []
     for p in board:
-        if (p["constants"] or 0) > k:   # matching a bigger formula with fewer constants is a simplification (gate 1C)
+        if (p["constants"] or 0) > k:
             continue
-        d = rmse(list(zip(cand["pred"], p["pred"])))
-        if d < floor / 2:
-            dup.append(f"{p['path']} (RMS difference {d:.4f})")
+        d = sum(abs(a - b) for a, b in zip(cand["pred"], p["pred"])) / max(1, len(p["pred"]))
+        if d < floor:
+            dup.append(f"{p['path']} (mean gap {d:.4f})")
     gate2 = not dup
-    # CREDIT.md: a formula whose predictions differ from the best one's by less than the noise floor on
-    # average is the same result, a confirmation. Printed for the author; it does not change the gates.
-    mad = sum(abs(a - b) for a, b in zip(cand["pred"], ref["pred"])) / max(1, len(ref["pred"]))
-    credit_line = (f"CREDIT.md: mean absolute difference from the reference {ref['path']} is {mad:.4f} vs floor {floor:.4f}: "
-                   + ("under the floor, so CREDIT.md counts it as a confirmation of that formula, not a new result."
-                      if mad < floor else "at or above the floor, a different result."))
-    lines.append(f"Gate 2 (not a refit of a known formula: in-sample predictions differ from each one with <= {k} constants by >= floor/2 = {floor / 2:.4f}): "
-                 + ("PASS." if gate2 else "fail, same predictions as " + ", ".join(dup) + "."))
-    lines.append(credit_line)
+    lines.append(f"Gate 2 (not a repeat, CREDIT.md: mean in-sample prediction gap to each listed formula with <= {k} constants >= floor = {floor:.4f}): "
+                 + ("PASS." if gate2 else "fail, a repeat of " + ", ".join(dup) + "."))
 
     # gate 3: the new part does the work (ablation)
     if abl:
@@ -265,7 +260,9 @@ def main():
     if a.out:
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
         json.dump({"problem": a.problem, "slices": cols, "reference": ref["path"],
-                   "formulas": [{x: p[x] for x in ("path", "constants", "slices")} for p in board + [cand] + ([abl] if abl else [])],
+                   "formulas": [dict({x: p[x] for x in ("path", "constants", "slices")}, role=role)
+                                 for p, role in [(b, "leaderboard") for b in board] + [(cand, "candidate")]
+                                 + ([(abl, "ablation")] if abl else [])],
                    "gate_1a": gate_a, "gate_1b": gate_b, "gate_1c": gate_c, "gate_2": gate2, "gate_3": gate3, "pass": ok, "weak": weak},
                   open(a.out, "w"), indent=1)
     sys.exit(0 if ok else 1)

@@ -80,17 +80,34 @@ def main():
         base = next((f for f in forms if f["path"].endswith("mean.py")), None)
         # leave out the constant and anything no better than it (for example a published bound), so the bars stay readable
         forms = [f for f in forms if f is not base and (base is None or f["slices"]["width" if "width" in cols else cols[0]] < base["slices"]["width" if "width" in cols else cols[0]])]
-        fig, ax = plt.subplots(figsize=(7.0, 2.8))
+        def role(f):
+            if "role" in f:
+                return f["role"]
+            # JSON from before novelty_check wrote roles: the drafts/ or work/ files are the candidate, then the ablation
+            news = [g for g in forms if g["path"].startswith(("drafts/", "work/"))]
+            return "leaderboard" if f not in news else ("candidate" if f is news[0] else "ablation")
+
+        def name(f):
+            r = role(f)
+            n = f"{f['constants']} constants"
+            if r == "candidate":
+                return f"{a.label} ({n})"
+            if r == "ablation":
+                return f"{a.label} without the new part ({n})"
+            return f"{os.path.basename(f['path'])[:-3]} ({n})"
+
+        fig, ax = plt.subplots(figsize=(max(7.0, 0.5 * len(cols) + 1.5), 3.2))
         w = 0.8 / len(forms)
         for i, f in enumerate(forms):
-            ax.bar([j + i * w for j in range(len(cols))], [f["slices"][c] for c in cols], width=w,
-                   label=f"{os.path.basename(f['path'])[:-3]} ({f['constants']})")
+            r = role(f)
+            ax.bar([j + i * w for j in range(len(cols))], [f["slices"][c] for c in cols], width=w, label=name(f),
+                   edgecolor="black" if r == "candidate" else "none", linewidth=0.6)
         ax.set_xticks([j + 0.4 - w / 2 for j in range(len(cols))])
-        ax.set_xticklabels(cols, fontsize=7)
+        ax.set_xticklabels(["width (score 1)" if c == "width" else c for c in cols], fontsize=7, rotation=35, ha="right")
         ax.set_ylabel("held-out RMSE", fontsize=8)
-        ax.axhline(problem.FLOOR, color="0.4", lw=0.8, ls="--")
+        ax.axhline(problem.FLOOR, color="0.4", lw=0.8, ls="--", label=f"noise floor {problem.FLOOR}")
         ax.tick_params(labelsize=7)
-        ax.legend(fontsize=6, frameon=False, ncol=3)
+        ax.legend(fontsize=6, frameon=False, ncol=min(3, len(forms) + 1), loc="lower center", bbox_to_anchor=(0.5, 1.0))
         fig.tight_layout()
         fig.savefig(os.path.join(a.out, "slices.png"), dpi=200)
         print("wrote " + os.path.join(a.out, "slices.png"))

@@ -44,6 +44,10 @@ into the run (tested with four simulated users on 2026-11-27; nobody needed to t
 2. **Open a draft pull request naming your question,** as soon as the starting question is chosen and before
    you measure, so others see it. With nothing to add yet, an empty commit is enough:
    `git switch -c <student>-<slug> && git commit --allow-empty -m "claim: <the question>" && git push -u origin HEAD && gh pr create --draft --title "claim: <the question>" --body "<one line: the question and how it differs from the closest claim>"`.
+   Without write access to vukrosic/training-law-finder (most students), the push fails: fork first and open
+   the pull request from the fork. `gh repo fork --remote` adds the fork as `origin` and keeps the main repo as
+   `upstream`; then the same commands work, with `--repo vukrosic/training-law-finder` on `gh pr create`.
+   Check with `gh repo view vukrosic/training-law-finder --json viewerPermission`: WRITE or ADMIN needs no fork.
    When the question changes, change the title (`gh pr edit --title`). Push each result file as soon as it
    exists, since credit goes by the first push. A draft with no commit for 14 days expires.
 
