@@ -58,6 +58,11 @@ which latexmk pdflatex bibtex tectonic; python3 -c "import numpy, scipy, matplot
 time nice -n 10 python3 core/score.py forgetting problems/forgetting/formulas/end_z2.py
 ```
 
+Send the student one short message and keep working without waiting: "Starting. Which name should go on
+the paper as the author? I will also ask at the end whether to send the formula to the leaderboard."
+If no answer comes by the writing stage, use the name from `git config user.name`, or "Student" when it is
+empty, and say so in the report so they can change it.
+
 Write MACHINE.md in 5 lines: CPU and memory, GPU, LaTeX (or none), Python packages, seconds per score run.
 Missing packages: `pip install -r requirements.txt`. No LaTeX is fine: build_paper writes a zip for Overleaf.
 Ask the student only if something blocks the work, for example Python itself is missing.
@@ -73,9 +78,10 @@ taken from the search stage. Keep one Python process at a time and under 2 GB of
 
 ### 3-6 min: problem
 
-Default: **forgetting** (`problems/forgetting/`, 375 runs, published paper to cite). Take **final-loss** if the
-student named it. The speedrun tracks need training and are not formula problems: take them only if the
-student asks, and then follow `speedrun/README.md` instead of this file.
+If the student named a problem, take it. Otherwise pick the top entry of [directions.md](directions.md):
+**forgetting** (strong, 375 runs, a published paper to cite), then **final-loss**. The entries marked "not
+ready yet" there (speedrun tracks, post-training) are not used for a one-hour paper: tell the student what
+they lack and offer the two ready problems.
 
 Read `problems/<problem>/README.md` and `LEADERBOARD.md`, then print the map of where the best formula fails:
 
@@ -155,8 +161,9 @@ Fill every `\fillme{...}` in paper.tex. Rules:
 - Limits section: the "Tested range:" line of the problem README, the slices where the formula is worse,
   and how many candidates you scored.
 - The section "How this paper was written" gives the model name and the real number of minutes.
-- Authors: the student's name if you know it (ask once if you do not, and use "Student" if no answer), and
-  "AI agent".
+- Author: the student's name only (see minute 0). The AI agent is not an author: the page-1 footnote
+  (`\tlfnotice`) and the section "How this paper was written" say that an AI agent did the research and
+  the writing.
 
 ### 52-57 min: check and build
 
@@ -180,7 +187,8 @@ two questions in one message:
 1. **Share it in the gallery?** On yes, open one pull request that adds `drafts/<slug>/` (without the PDF,
    which git ignores) and one row to [GALLERY.md](../GALLERY.md): title, author, problem, score 1, and a link
    to the draft folder. Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for the branch and the PR text.
-2. **Record the formula on the leaderboard?** Only if gates 1-3 passed. On yes, copy `formula.py` to
+2. **Send the formula to the leaderboard as a pull request?** Ask this every time gates 1-3 passed; the
+   default is to ask, never to send. On no, do nothing. On yes, copy `formula.py` to
    `problems/<problem>/formulas/<name>.py`, run `python3 core/score.py <problem> problems/<problem>/formulas/<name>.py
    --author <student> --record` and `python3 core/leaderboard.py <problem>`, and put the formula, scores.jsonl
    and LEADERBOARD.md in the same pull request.
@@ -200,10 +208,13 @@ A negative-result paper can go in the gallery; its formula does not go on the le
 
 ## The 3-day version (ICML)
 
-Same stages, larger budget, written to ICML length (8 pages and an appendix):
+Anything goes, as long as the result is a new discovery that passes [novelty.md](novelty.md): frozen data,
+new training runs, new settings, a new problem folder, or a speedrun track. Same checks, ICML length
+(8 pages and an appendix), official ICML style file. A plan that fits:
 
 - Day 1: the one-hour paper as above, then 50 to 150 candidates, and every slice and family checked.
-- Day 2: score 2. Write predictions for new settings before the runs exist (`rounds/README.md`), train them
-  if the machine allows, and compare. A rule that holds on runs predicted first is the core of the paper.
-- Day 3: writing, a second literature pass, a strict reviewer pass (`agents/reviewer.md`), and the same
-  `tools/build_paper.py` checks with the official ICML style file.
+- Day 2: new runs. Write predictions for new settings before the runs exist (`rounds/README.md`, score 2),
+  train them, and compare. Or run the experiment a direction in [directions.md](directions.md) needs.
+  A rule that holds on runs predicted first is the core of the paper.
+- Day 3: writing, a second literature pass, a strict reviewer pass (`agents/reviewer.md`), and
+  `tools/build_paper.py`.

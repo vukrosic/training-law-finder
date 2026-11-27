@@ -78,7 +78,7 @@ These are reported with numbers. Finding them again is not new.
   the power law in steps of Chang et al. 2024, and the learning-rate moving average of Bergsma et al. 2026.
 - Picking the run with the lowest S finds the best schedule as often as the formula (NEXT-STEPS check 5).
 
-Open with no formula yet (fair targets): the list in [directions.md](directions.md), first of all weight decay
+Open with no formula yet (fair targets): the open tasks in [directions.md](directions.md), first of all weight decay
 (including the idea kept = exp(-wd × S) / (1 + (r S)^q), not tested yet) and the window position.
 
 When a draft reports a formula that is not added to the leaderboard, add it to `problems/<problem>/known/`

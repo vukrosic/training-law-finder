@@ -16,8 +16,9 @@
 \newcommand{\fillme}[1]{{\color{red}[#1]}}
 
 \title{\fillme{Title: the rule in plain words, for example ``Facts Shown Later in Training Are Forgotten Faster per Unit of Learning Rate''}}
-\author{\fillme{Student name} \\ \fillme{Affiliation or Independent} \\ \texttt{\fillme{contact}}
-  \And AI agent \\ \fillme{model name, for example Claude Opus} \\ \texttt{wrote the text and ran the search}}
+% The author is the user who asked for the paper. The AI agent is not an author: the line below and the last section say what it did.
+\author{\fillme{Your name} \\ \fillme{Affiliation, or Independent} \\ \texttt{\fillme{contact, or leave out this line}}}
+\tlfnotice{Preprint. The research and the writing were done by an AI agent (\fillme{model name, for example Claude Opus}) for the author. Not checked by a person.}
 
 \begin{document}
 \maketitle
@@ -78,7 +79,7 @@ Formula & Constants & Score 1 (width) & \fillme{slice} & \fillme{slice} \\
 Every number in this paper is a row of \texttt{CLAIMS.md} in \texttt{drafts/\fillme{slug}/}, with the command that prints it from a fresh clone of \url{https://github.com/vukrosic/training-law-finder}. \texttt{python3 tools/verify\_claims.py drafts/\fillme{slug}} reruns all of them. No training is needed.
 
 \section*{How this paper was written}
-This paper was written by an AI agent (\fillme{model}) in \fillme{N} minutes, following \texttt{agents/one-hour.md} of the training-law-finder repository \citep{tlf2026repo}. The agent searched for the formula, ran every check and wrote the text. It has not been checked by a person. The novelty checks it passed are in \texttt{NOVELTY.md} next to this file.
+The research and the writing of this paper were done by an AI agent (\fillme{model}) in \fillme{N} minutes, at the request of the author, following \texttt{agents/one-hour.md} of the training-law-finder repository \citep{tlf2026repo}. The agent chose the problem, searched for the formula, ran every check and wrote the text. The author \fillme{did not change the text / changed: ...}. It has not been checked by a person. The novelty checks it passed are in \texttt{NOVELTY.md} next to this file.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
