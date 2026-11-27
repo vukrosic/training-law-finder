@@ -15,7 +15,7 @@
 \graphicspath{{figures/}}
 \newcommand{\fillme}[1]{{\color{red}[#1]}}
 
-\title{\fillme{Title: the rule in plain words, for example ``Facts Shown Later in Training Are Forgotten Faster per Unit of Learning Rate''; without a new formula, the relationship, for example ``How Weight Decay Changes Forgetting in 375 Small Language Models''}}
+\title{\fillme{Title: the rule in plain words, for example ``Facts Shown Later in Training Are Forgotten Faster per Unit of Learning Rate''}}
 % The author is the user who asked for the paper. The AI agent is not an author: the line below and the last section say what it did.
 \author{\fillme{Your name} \\ \fillme{Affiliation, or Independent} \\ \texttt{\fillme{contact, or leave out this line}}}
 \tlfnotice{Preprint. The research and the writing were done by an AI agent (\fillme{model name, for example Claude Opus}) for the author. Not checked by a person.}
@@ -70,7 +70,7 @@ Formula & Constants & Score 1 (width) & \fillme{slice} & \fillme{slice} \\
 % \caption{Takeaway in one sentence.}\label{fig:heldout}\end{figure}
 
 \section{How \fillme{the target} changes with \fillme{the knob}}
-% Every paper has this section, with or without a new formula. Numbers from tools/knob_map.py.
+% Every paper has this section. Numbers from tools/knob_map.py.
 \fillme{The measured map: the mean target at each value of the knob, and the matched pairs (runs equal in every other setting): the mean change and in how many pairs the formula gets its sign right. Then where the formula breaks: the knob value with the largest held-out error. Point to Figure knob\_map.}
 
 % \begin{figure}[t]\centering\includegraphics[width=\linewidth]{knob_map}
@@ -93,13 +93,13 @@ Claim (source) & Verdict & Our number \\
 \fillme{3 to 5 papers from LITERATURE.md, one or two sentences each: what they predict and how this rule differs. Always include \citet{rosic2026forgetting} and the leaderboard of \citet{tlf2026repo} for the forgetting problem.}
 
 \section{Limits}
-\fillme{Tested range copied from the problem README, for example: All runs are small scale: widths 64 to 1024, 512 to 4,096 steps. Every setting that was fixed. The slices where the new formula is worse. Score 2 (predictions written before the runs exist) was not measured in this one-hour study, unless it was.}
+\fillme{Tested range copied from the problem README, for example: All runs are small scale: widths 64 to 1024, 512 to 4,096 steps. Every setting that was fixed. The slices where the new formula is worse. Score 2 (predictions written before the runs exist) was not measured in this study, unless it was.}
 
 \section{Reproduce}
 Every number in this paper is a row of \texttt{CLAIMS.md} in \texttt{drafts/\fillme{slug}/}, with the command that prints it from a fresh clone of \url{https://github.com/vukrosic/training-law-finder}. \texttt{python3 tools/verify\_claims.py drafts/\fillme{slug}} reruns all of them. No training is needed.
 
 \section*{How this paper was written}
-The research and the writing of this paper were done by an AI agent (\fillme{model}) in \fillme{N} minutes, at the request of the author, following \texttt{agents/one-hour.md} of the training-law-finder repository \citep{tlf2026repo}. The agent chose the problem, searched for the formula, ran every check and wrote the text. The author \fillme{did not change the text / changed: ...}. It has not been checked by a person. The novelty checks it passed are in \texttt{NOVELTY.md} next to this file.
+The research and the writing of this paper were done by an AI agent (\fillme{model}) in \fillme{N hours}, at the request of the author, following \texttt{agents/paper-run.md} of the training-law-finder repository \citep{tlf2026repo}. The agent chose the problem, searched for the formula, ran every check and wrote the text. The author \fillme{did not change the text / changed: ...}. It has not been checked by a person. The novelty checks it passed are in \texttt{NOVELTY.md} next to this file.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

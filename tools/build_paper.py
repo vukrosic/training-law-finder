@@ -11,8 +11,8 @@ Checks before the build:
 2. filled     no \\fillme{...} left in paper.tex
 3. cites      paper.tex cites tlf2026repo (this repo) and rosic2026forgetting (the published forgetting paper)
 4. AI line    paper.tex says it was written by an AI agent and not checked by a person
-5. novelty    NOVELTY.md has the line "Gates 1-6: PASS" (new formula) or "Result: measured relationship"; if
-              results/novelty.json marks the pass as weak, the abstract says "weak"
+5. novelty    NOVELTY.md has the line "Gates 1-6: PASS": a paper is written only for a formula that passes
+              every gate (agents/novelty.md); if results/novelty.json marks the pass as weak, the abstract says "weak"
    map        results/knob_map.json exists (tools/knob_map.py): every paper maps its target against its knob
 6. range      NOVELTY.md names the problem ("Problem: forgetting") and the Limits section of paper.tex holds
               every number of the "Tested range:" line of problems/<problem>/README.md
@@ -60,10 +60,9 @@ def check(folder, draft):
     if not (re.search(r"\bAI agent\b", body) and re.search(r"not (been )?checked by a person", body)):
         errs.append('AI line: paper.tex must say it was written by an AI agent and "not checked by a person"')
     nov = open(os.path.join(folder, "NOVELTY.md")).read()
-    negative = re.search(r"\\title\{[^}]*\b(negative|did not|does not|fails?|no new)\b", body, re.I)
-    measured = re.search(r"^Result:\s*measured relationship", nov, re.M)
-    if "Gates 1-6: PASS" not in nov and not measured and not negative:
-        errs.append('novelty: NOVELTY.md needs "Gates 1-6: PASS" (a new formula) or "Result: measured relationship" (no new formula)')
+    if "Gates 1-6: PASS" not in nov:
+        errs.append('novelty: NOVELTY.md needs "Gates 1-6: PASS"; without a formula that passes every gate there is no '
+                    'paper, and the result goes into work/paper-run/RESULT.md (agents/paper-run.md)')
     if not os.path.exists(os.path.join(folder, "results", "knob_map.json")):
         errs.append("map: results/knob_map.json is missing; every paper reports how the target changes with its knob "
                     "(python3 tools/knob_map.py <problem> <knob> --formula <formula> --out drafts/<slug>/results/knob_map.json)")

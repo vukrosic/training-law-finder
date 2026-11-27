@@ -1,11 +1,11 @@
 # Novelty checklist for a formula paper
 
-A paper from this repo answers one question, "how does target T change with knob K?". It may claim a new
-formula; this file says what counts as new and what does not. The paper folder `drafts/<slug>/` must hold
-`NOVELTY.md`, filled in as at the bottom of this file. `tools/build_paper.py` builds a paper only if NOVELTY.md
-says `Gates 1-6: PASS`, or `Result: measured relationship` (no new formula: the paper reports the map of T
-against K, the fitted leaderboard formula, where it breaks, and the published claims it checks). A
-measured-relationship paper still needs gates 4 to 6 for what it does claim.
+A paper from this repo reports one new relation, "how target T changes with knob K", as a formula that
+passes the six gates below; this file says what counts as new and what does not. A paper is written only
+for something real: `tools/build_paper.py` builds one only if `NOVELTY.md` (in `drafts/<slug>/`, format at
+the bottom of this file) says `Gates 1-6: PASS`. When a gate fails there is no paper: the measured map of
+T against K, the fitted leaderboard formula, where it breaks and the published claims it checks go into
+the project notes (`work/paper-run/RESULT.md`, see [paper-run.md](paper-run.md)).
 
 The biggest risk is presenting work that is already done as new. When in doubt, it is not new.
 
@@ -53,15 +53,15 @@ layers, steps, peak learning rate, weight decay, window and so on. The **referen
 - **Choosing the grouping after the fact.** Report every slice novelty_check prints, not the ones that look good.
 - **Dropping rows, editing the data or changing the scorer.** The frozen data and `core/score.py` stay as they are.
 - **A rule already reported with a number** in any source of gate 4, even if no formula file exists for it.
-- **One of many tries passed by chance.** Say in the paper how many candidates you scored. If you scored more
-  than 30 and the win is within 0.005 of the threshold, call it weak.
+- **One of many tries passed by chance.** Say in the paper how many candidates you scored, over every question
+  you followed. If you scored more than 30 and the win is within 0.005 of the threshold, call it weak.
 
 An item that is only listed as an **open question** (no number, no formula) is a fair target. Cite where it is
 listed as open and say that this paper answers it.
 
 ## Gate 4: where to look
 
-Read all of these before the formula search starts, and write what each already reports to `work/one-hour/DONE.md`:
+Read all of these before the formula search starts, and write what each already reports to `work/paper-run/DONE.md`:
 
 1. `agents/directions.md` (open gaps) and `problems/<problem>/README.md`, sections "Known open parts" and "Published work to beat".
 2. `problems/<problem>/LEADERBOARD.md` and the docstring of every file in `problems/<problem>/formulas/` and `known/`.
@@ -120,10 +120,6 @@ Tested range sentence, the slices where the formula is worse, the number of cand
 Gates 1-6: PASS
 ```
 
-Without a new formula, the last line is `Result: measured relationship` after the gate that failed, and
-gates 4-6 cover what the paper does claim (the map, the claims table).
-
-Write `Gates 1-6: PASS` only when every gate passed. Otherwise write which gate failed and the line
-`Result: measured relationship`, and title the paper by the relationship it measured (for example "How the
-Time of the Facts Changes Forgetting in 375 Small Language Models"). Its best candidate goes in the paper as a
-tried formula with its numbers, never as a new rule.
+Write `Gates 1-6: PASS` only when every gate passed. When one fails, there is no NOVELTY.md and no paper:
+write the gate that failed and the best candidate's numbers in `work/paper-run/RESULT.md`, as
+[paper-run.md](paper-run.md) says. A weak win is not dressed up as a paper to have one.

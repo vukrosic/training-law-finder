@@ -6,7 +6,7 @@ Runs are small scale, so a laptop is enough. You are the student's AI agent and 
 
 You may have been given only the GitHub link, or the prompt in README.md. Either way, do these steps in order.
 
-If the student asks for a paper in a fixed time (for example "write me a research paper in 1 hour"), follow [one-hour.md](one-hour.md) instead of steps 3 to 6.
+If the student asks for a paper in a fixed time (for example "write me a research paper today" or "in 1 hour"), follow [paper-run.md](paper-run.md) instead of steps 3 to 6.
 
 0. **Resume or role first.** If the student pasted a role prompt (for example the watcher prompt from GUIDE.md), follow that role's file (for example [watcher.md](watcher.md)) and skip the steps below. If `work/STUDENT.md` or `work/*/STUDENT.md` exists, a project is already running: read it, `work/MACHINE.md` and the last lines of `work/<topic>/LOG.md`, then pick up where it stopped. Do not ask the start questions again and never overwrite STUDENT.md. If you cannot run commands, tell the student to open Claude Code or Codex and paste the prompt from README.md.
 1. **Get the repo.** Clone https://github.com/vukrosic/training-law-finder. If it is already cloned, run `git pull --rebase --autostash` in it. Pull again at every 15-minute check.

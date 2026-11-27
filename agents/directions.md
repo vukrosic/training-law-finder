@@ -2,14 +2,21 @@
 
 When the user does not choose a problem, pick from this list, top first. Every open task is an
 **understanding question**: how does target T change with knob K? It is never a hunt for something that may
-not exist, such as "the best learning rate". So every paper ends with a result, even when no new formula wins:
-the measured map of T against K, the fitted formula, where it breaks, and which published claims these runs
-confirm, contradict or leave untested.
+not exist, such as "the best learning rate". Every run ends with a result: the measured map of T against K,
+the fitted formula, where it breaks, and which published claims these runs confirm, contradict or leave
+untested. It becomes a paper only when a new formula passes the gates of [novelty.md](novelty.md); otherwise
+it goes into the project notes (`work/paper-run/RESULT.md`), with no PDF.
+
+**The question is a starting point.** The agent looks for relations and may change its question. When the
+data points to a different or better relation (the error sits in another setting, or matched pairs on
+another knob show a cleaner effect), it follows it, writes in its notes why, with the numbers, and adapts.
+The questions below are where to start, not a contract.
 
 Each task is a fair target under [novelty.md](novelty.md): it is listed as open, with no formula that fixes it.
 A paper that answers one cites this file and says which question it answers. When a paper adds a formula,
 move it to the problem's "Known" list in novelty.md and put the formula in `problems/<problem>/known/` or on
-the leaderboard; when it adds a measured map, add one line under the question with the paper's folder.
+the leaderboard. A run without a paper may add one line under its question (the map numbers and what its best
+candidate missed), on the student's yes.
 
 The map for any knob, one command (about 2 s):
 
@@ -85,7 +92,7 @@ problems/final-loss/formulas/lr_area.py`, 2026-11-27):
 
 ## Not ready yet
 
-Do not pick these for a one-hour paper, even if the user asks: say what is missing and offer forgetting or
+Do not pick these for a paper run, even if the user asks: say what is missing and offer forgetting or
 final-loss instead.
 
 | Problem | What it lacks |

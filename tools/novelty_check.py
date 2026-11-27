@@ -1,7 +1,7 @@
 """Novelty gates for a formula paper. Scores a candidate against every leaderboard formula and prints
 which gates of agents/novelty.md it passes, as a block to paste into the paper folder's NOVELTY.md.
 
-    python3 tools/novelty_check.py forgetting work/one-hour/formulas/best.py --ablation work/one-hour/formulas/no_new_term.py
+    python3 tools/novelty_check.py forgetting work/paper-run/formulas/best.py --ablation work/paper-run/formulas/no_new_part.py
     python3 tools/novelty_check.py forgetting best.py --ablation base.py --out drafts/<slug>/results/novelty.json
 
 "Leaderboard" here means every formula in problems/<name>/scores.jsonl plus the known variants in
