@@ -4,15 +4,16 @@ Follow this file when the student asks for a paper in a fixed time, for example 
 1 hour". You work alone and finish a NeurIPS-style PDF with one new formula or rule, checked by
 [novelty.md](novelty.md), in 60 minutes. The student may talk to you at any time.
 
-Skip START.md steps 3, 5 and 6 (start questions, options, picking together): you choose. Keep the rest of
-the repo's rules: plain words, small scale, every number reproducible.
+This file replaces START.md steps 2 to 6. Do not read the long list of step 2; read only:
+README.md, this file, [novelty.md](novelty.md), [directions.md](directions.md), and at minute 3 the problem's
+README.md and LEADERBOARD.md. Keep the repo's rules: plain words, small scale, every number reproducible.
 
 ## What you make
 
 ```text
-work/<slug>/          scratch, git ignores it
-  CLOCK               start time (date +%s)
-  STAGES.md           one line per stage: name, start minute, end minute
+work/one-hour/        scratch, git ignores it; tools/clock.py start makes it
+  CLOCK               start time, written by tools/clock.py
+  STAGES.md           one line per stage, written by tools/clock.py stage
   MACHINE.md          what the machine has
   DONE.md             what is already known (gate 4 sources)
   LITERATURE.md       the closest papers
@@ -27,19 +28,21 @@ drafts/<slug>/        the paper, committed later only if the student says so
   figures/ results/   from tools/paper_figures.py and tools/novelty_check.py
 ```
 
-`<slug>` is short and plain, for example `forgetting-window-term`. Pick it at minute 6 and keep it.
+The scratch folder is always `work/one-hour/`. `<slug>` names only the draft folder: short and plain, for
+example `forgetting-window-term`. Pick it when the target is chosen (minute 12).
 
-Print the elapsed minutes at every stage change and write the line to STAGES.md:
+At every stage change run one command; it appends the stage and the minute to STAGES.md and prints the
+planned stage, so you see when you are late. `python3 tools/clock.py` alone prints the minute.
 
 ```bash
-echo "$(( ($(date +%s) - $(cat work/<slug>/CLOCK)) / 60 )) min"
+python3 tools/clock.py stage "formula search"
 ```
 
 ## The timeline
 
 | Minutes | Stage | Done when |
 |---|---|---|
-| 0-3 | Start and machine | CLOCK written, MACHINE.md written, one score run timed |
+| 0-3 | Start and machine | clock started, MACHINE.md written, one score run timed |
 | 3-6 | Problem | problem chosen, slice map of the best formula printed |
 | 6-12 | What is known | DONE.md and LITERATURE.md written, target rule chosen |
 | 12-35 | Formula search | SCORES.md has the candidates, the best one picked |
@@ -51,7 +54,7 @@ echo "$(( ($(date +%s) - $(cat work/<slug>/CLOCK)) / 60 )) min"
 ### 0-3 min: start and machine
 
 ```bash
-mkdir -p work/<topic-for-now> && date +%s > work/<topic-for-now>/CLOCK   # rename the folder at minute 6
+python3 tools/clock.py start          # makes work/one-hour/; an older one is renamed, never deleted
 uname -a; sysctl -n hw.ncpu hw.memsize 2>/dev/null || nproc; free -g 2>/dev/null; vm_stat 2>/dev/null | head -5
 nvidia-smi --query-gpu=name,memory.total --format=csv 2>/dev/null; python3 -c "import torch; print(torch.backends.mps.is_available())" 2>/dev/null
 which latexmk pdflatex bibtex tectonic; python3 -c "import numpy, scipy, matplotlib" && echo ok
@@ -87,35 +90,44 @@ Read `problems/<problem>/README.md` and `LEADERBOARD.md`, then print the map of 
 
 ```bash
 nice -n 10 python3 tools/novelty_check.py forgetting problems/forgetting/formulas/end_z3.py \
-    --ablation problems/forgetting/formulas/end_z2.py --out work/<slug>/ref.json
+    --ablation problems/forgetting/formulas/end_z2.py --out work/one-hour/ref.json
 ```
 
-Each slice column is the held-out error for one setting; the largest numbers are where a new rule can win.
+It ends with "Gates 1-3: FAIL" and exit code 1. That is expected here: end_z3 is already on the leaderboard,
+so it cannot be new. Only the table matters at this stage. Each slice column is the held-out error for one setting; the largest numbers are where a new rule can win.
 For forgetting on 2026-11-27 the largest are the window slice (about 0.10 to 0.12) and min_lr_frac.
 
 ### 6-12 min: what is known
 
 Read the gate-4 sources of [novelty.md](novelty.md#gate-4-where-to-look) and the open gaps in
 [directions.md](directions.md), then write DONE.md: one line per known
-rule and per open question. Run at least three arXiv searches on the rule you have in mind:
+rule and per open question. Run at least three arXiv searches on the rule you have in mind. Use two
+terms per query (three or more often return nothing), `abs:` for the abstract, `%22...%22` around a phrase,
+and wait 3 s between queries. These returned results on 2026-11-27:
 
 ```bash
-curl -s "https://export.arxiv.org/api/query?search_query=all:%22forgetting%22+AND+all:%22learning+rate%22&max_results=10" \
-  | grep -E "<title>|<id>"
+q() { curl -s --max-time 30 "https://export.arxiv.org/api/query?search_query=$1&max_results=10" | grep -E "<title>|<id>"; sleep 3; }
+q 'abs:%22learning+rate%22+AND+abs:forgetting'
+q 'all:forgetting+AND+all:pretraining'
+q 'abs:%22weight+decay%22+AND+abs:forgetting'
+q 'all:%22scaling+law%22+AND+all:%22learning+rate+schedule%22'
 ```
 
 Write LITERATURE.md: the 3 to 5 closest papers, one line each with the arXiv id, what they predict and how
 your target differs. Then choose the target in one sentence, for example "a term for when the facts were shown
 fixes the window slice". It must be an open question in DONE.md or directions.md, not a known rule.
+Now pick `<slug>` from the target.
 
 ### 12-35 min: formula search
 
 Start from the best leaderboard formula (`formulas/end_z2.py` or `end_z3.py` for forgetting). Copy it to
-`work/<slug>/formulas/`, change one thing at a time, and score each candidate:
+`work/one-hour/formulas/`, change one thing at a time, and score each candidate:
 
 ```bash
-nice -n 10 python3 core/score.py forgetting work/<slug>/formulas/c01_window.py
+nice -n 10 python3 core/score.py forgetting work/one-hour/formulas/c01_window.py
 ```
+
+core/score.py ends with a line "note  N numpy warnings": that is harmless when score 1 is a finite number.
 
 Add a row to SCORES.md after each one. Every few candidates, run novelty_check on the best so far: the slice
 you target must improve without others getting worse. Rules for the search:
@@ -136,6 +148,18 @@ mkdir -p drafts/<slug>/results
 nice -n 10 python3 tools/novelty_check.py forgetting drafts/<slug>/formula.py --ablation drafts/<slug>/ablation.py \
     --out drafts/<slug>/results/novelty.json
 ```
+
+Gates 1-3 passing is not enough, most of all when the win came after few tries: a fast win is more likely
+to be known, or to come from a mistake. Before NOVELTY.md, check these and write one line each in it:
+
+- **Inputs.** The new part reads only settings fixed before training (the columns core/score.py shows), never
+  the target, the `kept` readings or anything computed from them.
+- **Meaning.** One sentence on what the new part means for training, and whether its sign makes sense.
+- **Worse slices.** List every slice where the new formula is worse than the reference, with both numbers
+  (for example "weight decay 0.0469 to 0.0527"). They go in the abstract or Limits, not only in a table.
+- **Tries.** How many candidates you scored before this one. Under 10 is fine, but say it.
+- **Gate 4, in full.** Search for the new part itself, not only the topic: its form ("learning rate inside
+  the window", "integrated learning rate") in the repo files and on arXiv.
 
 Write NOVELTY.md as in [novelty.md](novelty.md#noveltymd-format). If gates 1-3 fail, do not search more:
 write a negative-result paper. Its title says what did not work, and it reports the best candidate, by how
@@ -159,7 +183,10 @@ Fill every `\fillme{...}` in paper.tex. Rules:
 - Cite `tlf2026repo` and `rosic2026forgetting`, and the papers of LITERATURE.md (add them to refs.bib with
   their arXiv ids).
 - Limits section: the "Tested range:" line of the problem README, the slices where the formula is worse,
-  and how many candidates you scored.
+  how many candidates you scored, and that score 2 was not measured (no run was predicted before it existed)
+  unless it was. Say "on these frozen runs" for every result; one optimizer, one data set, small scale.
+- Say "formula" or "rule", not "law"; say "predicts", not "explains" or "causes". The title and abstract
+  claim no more than the held-out numbers show.
 - The section "How this paper was written" gives the model name and the real number of minutes.
 - Author: the student's name only (see minute 0). The AI agent is not an author: the page-1 footnote
   (`\tlfnotice`) and the section "How this paper was written" say that an AI agent did the research and
@@ -180,8 +207,10 @@ in one line.
 
 ### 57-60 min: report
 
-Tell the student in under 10 short lines: the title, the rule in one sentence, score 1 against the best
-leaderboard formula, which gates passed, the PDF path, the minutes used, and what is not checked. Then ask
+Run `python3 tools/clock.py stage "report"` and `python3 tools/clock.py report`, and copy its table to
+`drafts/<slug>/STAGES.md`. Tell the student in under 10 short lines: the title, the rule in one sentence,
+score 1 against the best leaderboard formula, how many candidates you scored, which gates passed, the PDF
+path, the minutes used, and what is not checked (score 2 at least, unless measured). Then ask
 two questions in one message:
 
 1. **Share it in the gallery?** On yes, open one pull request that adds `drafts/<slug>/` (without the PDF,

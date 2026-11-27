@@ -50,7 +50,7 @@ listed as open and say that this paper answers it.
 
 ## Gate 4: where to look
 
-Read all of these before the formula search starts, and write what each already reports to `work/<slug>/DONE.md`:
+Read all of these before the formula search starts, and write what each already reports to `work/one-hour/DONE.md`:
 
 1. `agents/directions.md` (open gaps) and `problems/<problem>/README.md`, sections "Known open parts" and "Published work to beat".
 2. `problems/<problem>/LEADERBOARD.md` and the docstring of every file in `problems/<problem>/formulas/` and `known/`.
