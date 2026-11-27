@@ -1,0 +1,4 @@
+data/
+logs/
+problems/*/data/
+__pycache__/
