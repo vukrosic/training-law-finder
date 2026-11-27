@@ -32,7 +32,7 @@ layers, steps, peak learning rate, weight decay, window and so on. The **referen
 |---|---|---|
 | 1. Better | **A** ranked score (score 1 + 0.005 per constant) at least 0.002 below the best leaderboard formula, and no other slice more than 0.01 worse; or **B** one slice with 2 or more held-out groups at least max(0.01, 15% of the best leaderboard error on it, 0.005 per extra constant) better than every leaderboard formula, without hurting any slice; or **C** fewer constants than the reference, a ranked score no worse, and no slice hurt | novelty_check |
 | (weak) | the gate that passed did so by less than 0.002 past its threshold; novelty_check prints WEAK, and build_paper then requires "weak" in the abstract | novelty_check, build_paper |
-| 2. Not a refit | in-sample predictions differ from every leaderboard formula with the same or fewer constants by at least half the noise floor | novelty_check |
+| 2. Not a refit | in-sample predictions differ from every leaderboard formula with the same or fewer constants by at least half the noise floor; novelty_check also prints the [CREDIT.md](../CREDIT.md) test (mean difference from the reference under the floor = a confirmation) | novelty_check |
 | 3. The new part matters | removing it costs at least 0.005 per constant it adds, on width (gate 1A) or on the slice it fixes (1B) | novelty_check |
 | 4. Not already known | none of the sources below reports the same rule with a number; you searched the literature and wrote `LITERATURE.md` | you |
 | 5. Claims reproduce | every number in paper.tex is a row of `CLAIMS.md`, and `python3 tools/verify_claims.py drafts/<slug>` passes | verify_claims |

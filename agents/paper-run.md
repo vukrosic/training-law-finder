@@ -32,27 +32,23 @@ reproducible.
 
 ## When others work on the repo too
 
-Many students and their agents may work on this repo at the same time. Three rules keep the work from
-colliding and give each person credit for what they found first (tested with four simulated users on
-2026-11-27; nobody needed to talk to anybody):
+Many students and their agents may work on this repo at the same time. Credit and repeats follow
+[CREDIT.md](../CREDIT.md): credit by first push or first preprint, and a formula whose predictions differ
+from the best one's by less than the noise floor is a confirmation, not a new result. Two steps put that
+into the run (tested with four simulated users on 2026-11-27; nobody needed to talk to anybody):
 
 1. **Read the claims and findings before choosing.** In the "what is known" stage, before the starting
    question is fixed, read every open pull request, drafts included: a draft pull request is someone's claim
    on a question. Also read every finding (`findings/` and `python3 tools/start.py`, where the repo has them).
-   A claimed question is still open to you: read the claim and write in NOTES.md how yours differs. A result
-   already in a finding or a pull request, found again within the noise floor, is a confirmation of theirs,
-   not a new result.
+   A claimed question is still open to you: write in NOTES.md how yours differs.
 2. **Open a draft pull request naming your question,** as soon as the starting question is chosen and before
    you measure, so others see it. With nothing to add yet, an empty commit is enough:
    `git switch -c <student>-<slug> && git commit --allow-empty -m "claim: <the question>" && git push -u origin HEAD && gh pr create --draft --title "claim: <the question>" --body "<one line: the question and how it differs from the closest claim>"`.
-   When the question changes, change the title (`gh pr edit --title`). Mark the pull request ready only when
-   it is done: drafts are never merged or credited. A draft with no commit for 14 days expires.
-3. **Credit goes by first push.** The time of a result is the server time of the first push that contains
-   it, not the commit date (which can be set by hand) and not the merge date. Push each result file as soon
-   as it exists.
+   When the question changes, change the title (`gh pr edit --title`). Push each result file as soon as it
+   exists, since credit goes by the first push. A draft with no commit for 14 days expires.
 
 These pushes are outward-facing, so they need the student's yes: ask in the first message. Without a yes
-(or when the student is away), skip rules 2 and 3, keep rule 1, and say in the report that no claim was
+(or when the student is away), skip step 2, keep step 1, and say in the report that no claim was
 opened.
 
 ## What you make
@@ -173,10 +169,10 @@ gh pr list --repo vukrosic/training-law-finder --state open; gh issue list --rep
 ```
 
 Read each one about your problem (`gh pr view <n> --repo vukrosic/training-law-finder`), drafts included,
-and every finding where the repo has them ("When others work on the repo too", rule 1). Without `gh`, open
+and every finding where the repo has them ("When others work on the repo too", step 1). Without `gh`, open
 https://github.com/vukrosic/training-law-finder/pulls. Then write DONE.md: one line per known rule, open pull
 request, finding and open question. Once the starting question is chosen, open the draft pull request that
-names it, if the student said yes (rule 2). Run at
+names it, if the student said yes (step 2). Run at
 least three arXiv searches on the relation you have in mind. Use two terms per query (three or more often
 return nothing), `abs:` for the abstract, `%22...%22` around a phrase, and wait 3 s between queries. The API is slow: an empty answer
 after under a minute is a timeout, not "no papers" (the helper waits 90 s and retries twice). The helper prints the HTTP code: `HTTP 429` is the rate limit (other

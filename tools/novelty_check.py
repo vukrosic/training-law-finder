@@ -219,8 +219,15 @@ def main():
         if d < floor / 2:
             dup.append(f"{p['path']} (RMS difference {d:.4f})")
     gate2 = not dup
+    # CREDIT.md: a formula whose predictions differ from the best one's by less than the noise floor on
+    # average is the same result, a confirmation. Printed for the author; it does not change the gates.
+    mad = sum(abs(a - b) for a, b in zip(cand["pred"], ref["pred"])) / max(1, len(ref["pred"]))
+    credit_line = (f"CREDIT.md: mean absolute difference from the reference {ref['path']} is {mad:.4f} vs floor {floor:.4f}: "
+                   + ("under the floor, so CREDIT.md counts it as a confirmation of that formula, not a new result."
+                      if mad < floor else "at or above the floor, a different result."))
     lines.append(f"Gate 2 (not a refit of a known formula: in-sample predictions differ from each one with <= {k} constants by >= floor/2 = {floor / 2:.4f}): "
                  + ("PASS." if gate2 else "fail, same predictions as " + ", ".join(dup) + "."))
+    lines.append(credit_line)
 
     # gate 3: the new part does the work (ablation)
     if abl:
