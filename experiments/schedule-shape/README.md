@@ -117,8 +117,43 @@ So the annealing bonus is 0.07-0.09 in both datasets, and in both the lr sum set
 - WSD papers (Hägele et al. 2024, arXiv:2405.18392; Wen et al. 2024, river-valley view,
   arXiv:2410.05192): both read the cooldown gain as removing lr noise at the end. The end-lr EMA term
   is that idea in one constant. The extra WSD gain listed under "Where it breaks" is not captured.
-- Closest to finding 1: forgetting and recency work on replayed or duplicated data. No schedule law
-  above models data timing. Novelty not checked (no gate-0 search yet).
+- None of these laws models when the data was seen.
+
+## Gate 0: is it published? (2026-11-27)
+
+One Haiku search ran 21 queries. I checked the closest papers against their arXiv abstracts. Full
+texts were not read.
+
+| claim | verdict | closest paper |
+|---|---|---|
+| A. The effect of a batch on the final model is weighted by the lr at the step it was seen and fades by the optimizer's implicit EMA | **published** | Bergsma, Dey, Hestness 2025, "Predicting Training Re-evaluation Curves", arXiv:2509.25380. It predicts from the optimizer's EMA coefficients how well the final model fits each batch, by when the batch was seen, and uses that to place high-quality data. |
+| B. Late-replayed data confounds schedule comparisons. At equal peak, most of "cosine beats constant" came from late replay hurting the constant-lr run (gain = −0.061 − 0.368 × late replay share). With a replay term, the annealing terms of Tissue and the multi-power law fit to about 0. | **not found** | Closest: Luo et al. 2025, "How Learning Rate Decay Wastes Your Best Data", arXiv:2511.18903. It shows that a quality-ordered curriculum helps under constant lr but not under lr decay: data order and schedule interact. It does not show that schedule-law fits absorb data-timing effects. |
+| C. Final loss = bowl in ln(lr sum) + κ·peak·EMA(end lr). The best peak is set by the lr sum. | **partly** | Tissue et al. 2024 (arXiv:2408.11029) and Luo et al. 2025 (arXiv:2503.12811) predict loss from the lr sum, but with no penalty for too high an lr. Bu et al. 2026, "Convex Dominance in Deep Learning I" (arXiv:2602.07145), predicts loss and the best lr from the schedule; its abstract does not show a bowl in the lr sum. |
+
+So the new part is B: a warning plus a correction term for schedule studies whose runs differ in when
+repeated or special data appear. The mechanism under it (A) is the published re-evaluation-curve
+idea.
+
+## Held-out test: rounds the fit never saw
+
+Each round has its own replay plans. For each round, I fitted on all other rounds and scored the gain
+on that round. These are 16 rounds with at least 20 pairs each.
+
+| formula | constants | mean over held-out rounds | pair-weighted | in-sample |
+|---|---|---|---|---|
+| bowl in ln(lr sum) | 3 | 0.2164 | 0.2362 | 0.2333 |
+| Tissue (λ 0.9) | 4 | 0.1361 | 0.1484 | |
+| Luo et al. multi-power law | 6 | 0.1274 | 0.1378 | |
+| bowl + κ·m·EMA(end lr), no replay term | 4 | 0.1444 | 0.1513 | |
+| bowl + replay term, replay not weighted by lr | 4 | 0.1480 | 0.1575 | 0.1566 |
+| **bowl + replay term ρ·m^0.29·R** | **5** | **0.0722** | **0.0756** | 0.0726 |
+| power law in the lr sum + replay term | 5 | 0.0700 | 0.0734 | 0.0719 |
+
+The replay term holds on unseen rounds: 0.0756 held out against 0.0726 in-sample.
+- Per round it ranges from 0.042 (r7d) to 0.124 (r5, 40 pairs).
+- r4, r10 and sm1a, the rounds with the most late replay, score 0.072, 0.061 and 0.048.
+- Weighting replay by the lr at the step it was seen is what matters: without the weighting, the
+  held-out score is 0.158.
 
 ## Commands
 
@@ -132,7 +167,7 @@ python3 map.py                                  # clean-world map and the by-rou
 cd ../.. && END=sched python3 core/score.py final-loss experiments/schedule-shape/lr_area_end.py   # 0.0833
 ```
 
-Setting `PG=1` prints per-width scores and `DIAG=1` prints residuals by schedule, round and variant.
+Setting `HOLD=round NOLOWO=1` scores leave-one-round-out (5 s per formula). Setting `PG=1` prints per-width or per-round scores and `DIAG=1` prints residuals by schedule, round and variant.
 
 The replay plans (`rp_sl`, 45,804 JSON files) live in the zero-to-icml search folder and are not
 published. The run table is on Hugging Face (`vukrosic/training-laws-research`).

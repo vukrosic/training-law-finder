@@ -172,6 +172,15 @@ for ww in ([] if os.environ.get('NOLOWO') else sorted(set(w))):
     if pm.sum()==0: continue
     q=fit(w!=ww); r=pair_rmse(q,pm); out.append((ww,r,pm.sum())); errs.append(r)
 s1=np.mean(errs) if errs else float('nan')
+if os.environ.get('HOLD')=='round':   # leave-one-round-out: every round has its own replay plans
+    rd=np.array([r['rd'] for r in rows]); prd=rd[pi]; E=[];N=[]
+    for g in sorted(set(prd)):
+        pm=prd==g
+        if pm.sum()<20: continue
+        q=fit(rd!=g); r=pair_rmse(q,pm); E.append(r); N.append(pm.sum())
+        if os.environ.get('PG'): print('  round %-8s pairs %5d rmse %.4f'%(g,pm.sum(),r))
+    E=np.array(E);N=np.array(N)
+    print('%-12s leave-one-round-out: %d rounds, mean %.4f, pair-weighted %.4f'%(F,len(E),E.mean(),np.sqrt((N*E**2).sum()/N.sum())))
 print('%-12s score1 %.4f in-sample %.4f  params %s'%(F+('' if not os.environ.get('LR_') else ' lr_=%s'%os.environ['LR_'])+('' if 'S2' not in F and 's2' not in F and 'tissue' not in F else ' lam=%s'%LAM),s1,ins,np.round(p,4)))
 if os.environ.get('PG'): print('  '+'  '.join('w%d %.3f(%d)'%x for x in out))
 if os.environ.get('DIAG'):
