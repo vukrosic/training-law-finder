@@ -46,7 +46,11 @@ problems/forgetting/formulas/end_z2.py`, 2026-11-27):
    also holds out weight decay 0; novelty_check skips that group because it has 71% of the rows). With weight
    decay 0 held out the error is 33.8 points. Idea to test, from the moving-average view of Bergsma et al.
    (arXiv:2509.25380): kept = exp(-wd × S) / (1 + (r S)^q), weight decay acting next to the learning-rate sum
-   S. Not tested by us. Map: matched pairs against weight decay 0 lose 0.025, 0.050 and 0.075 at weight decay 0.1,
+   S. Open pull request 15 (2026-11-27) already multiplies end_z2 by the product of (1 - lr × wd) over the steps
+   after the facts, which is close to exp(-wd × S): score 1 0.0441 to 0.0411 with no new constant. Dropping the
+   linear weight-decay and depth terms of that formula (8 constants, 0.0433) hurts the steps slice (0.0445 to
+   0.0566) and the window slice (0.1004 to 0.1147), test run 2, 2026-11-27. So this factor is reported; what
+   is open is why it misses at weight decay 1.0 and on the window. Map: matched pairs against weight decay 0 lose 0.025, 0.050 and 0.075 at weight decay 0.1,
    0.3 and 1.0; end_z2 predicts -0.112 at 1.0, too steep. Published claims to check: forgetting set by the
    cumulative weight decay (Bordt et al. 2025, `formulas/cum_wd.py`), the moving-average time scale
    1/(learning rate × weight decay) (Bergsma et al.), rule 5 of the published paper.

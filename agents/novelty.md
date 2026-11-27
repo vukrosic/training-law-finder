@@ -45,7 +45,8 @@ layers, steps, peak learning rate, weight decay, window and so on. The **referen
   a number from a paper) are free.
 - **A slice with one held-out group.** If a setting has two values and one holds more than 2/3 of the rows
   (window: A has 275 of 375), only the small group is held out. That is one test, not a pattern, so it cannot
-  pass gate 1B; a term for that setting has to win on width (gate 1A or 1C).
+  pass gate 1B; a term for that setting has to win on width (gate 1A or 1C). It still counts for "no slice
+  hurt": a candidate more than 0.01 worse on it fails gate 1.
 - **A term that buys less than 0.005 per constant** on width or on the slice it is for.
 - **A win on a group of fewer than 5 rows.** novelty_check never holds such groups out; do not quote them.
 - **Using a measured column** (one that is read from the run, not set before it). `core/score.py` hides them; do
@@ -89,8 +90,12 @@ These are reported with numbers. Finding them again is not new.
   the power law in steps of Chang et al. 2024, and the learning-rate moving average of Bergsma et al. 2026.
 - Picking the run with the lowest S finds the best schedule as often as the formula (NEXT-STEPS check 5).
 
-Open with no formula yet (fair targets): the open tasks in [directions.md](directions.md), first of all weight decay
-(including the idea kept = exp(-wd × S) / (1 + (r S)^q), not tested yet) and the window position.
+- Open pull request 15: end_z2 times the product of (1 - lr × wd) after the facts, about exp(-wd × S): score 1
+  0.0441 to 0.0411 with no new constant. The same factor with the linear weight-decay and depth terms removed
+  (8 constants, 0.0433) fails gate 1 on the steps and window slices.
+
+Open with no formula yet (fair targets): the open questions in [directions.md](directions.md), first of all why
+weight decay 1.0 and the window are still missed, and the window position.
 
 When a draft reports a formula that is not added to the leaderboard, add it to `problems/<problem>/known/`
 so the next search does not report it again.

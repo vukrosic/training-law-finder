@@ -7,7 +7,8 @@
 Start a draft with:  mkdir -p drafts/<slug> && cp templates/neurips/paper.tex templates/neurips/refs.bib drafts/<slug>/
 
 Checks before the build:
-1. files      README.md (first line "AI draft, not checked by a person."), paper.tex, refs.bib, CLAIMS.md, NOVELTY.md
+1. files      README.md (first line "AI draft, not checked by a person."), paper.tex, refs.bib, CLAIMS.md, NOVELTY.md;
+              no script named after a Python module (numbers.py shadows the module scipy imports)
 2. filled     no \\fillme{...} left in paper.tex
 3. cites      paper.tex cites tlf2026repo (this repo) and rosic2026forgetting (the published forgetting paper)
 4. AI line    paper.tex says it was written by an AI agent and not checked by a person
@@ -45,6 +46,10 @@ def check(folder, draft):
     for f in need:
         if not os.path.exists(os.path.join(folder, f)):
             errs.append(f"files: {f} is missing")
+    std = getattr(sys, "stdlib_module_names", set())
+    for f in sorted(os.listdir(folder)):
+        if f.endswith(".py") and f[:-3] in std:
+            errs.append(f"files: {f} has the name of a Python module and breaks imports such as scipy; rename it")
     if errs:
         return errs
     if open(os.path.join(folder, "README.md")).readline().strip() != AI_LINE:

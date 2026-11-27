@@ -21,6 +21,15 @@ README.md, this file, [novelty.md](novelty.md), [directions.md](directions.md), 
 problem's README.md and LEADERBOARD.md. Keep the repo's rules: plain words, small scale, every number
 reproducible.
 
+## Three formulas, three names
+
+- **The ★ formula**: marked ★ in LEADERBOARD.md (forgetting: end_z2, 10 constants, score 1 0.0441). It is
+  the one to beat for the leaderboard.
+- **The reference**: the leaderboard or `known/` formula with the lowest ranked score (score 1 + 0.005 per
+  constant). novelty_check compares against it (forgetting: `known/end_z2_no_depth.py`, ranked 0.0892).
+- **The lowest score 1**: the most accurate formula, whatever its constants (forgetting: end_z3, 12
+  constants, 0.0366). Say which of the three you mean every time you write "best".
+
 ## What you make
 
 ```text
@@ -83,7 +92,8 @@ Send the student one short message and keep working without waiting: "Starting. 
 rule, it ends in a paper: which name should go on it as the author? If it finds no new rule, you get the
 measured result in notes, not a paper."
 If no answer comes by the writing stage, use the name from `git config user.name`, or "Student" when it is
-empty, and say so in the report so they can change it.
+empty, and say so in the report so they can change it. A student who is away answers no to every question
+of the report: nothing is shared, recorded or sent until they say yes.
 
 Write MACHINE.md in 5 lines: CPU and memory, GPU, LaTeX (or none), Python packages, seconds per score run.
 Missing packages: `pip install -r requirements.txt`. No LaTeX is fine: build_paper writes a zip for Overleaf.
@@ -121,13 +131,23 @@ window slice (about 0.10 to 0.12) and min_lr_frac.
 ### What is known
 
 Read the gate-4 sources of [novelty.md](novelty.md#gate-4-where-to-look) and the open questions in
-[directions.md](directions.md), then write DONE.md: one line per known rule and per open question. Run at
-least three arXiv searches on the relation you have in mind. Use two terms per query (three or more often
-return nothing), `abs:` for the abstract, `%22...%22` around a phrase, and wait 3 s between queries. These
-returned results on 2026-11-27:
+[directions.md](directions.md), and list the open pull requests and issues now, before any search (test run 2
+found a pull request with its own idea only after the search):
 
 ```bash
-q() { curl -s --max-time 30 "https://export.arxiv.org/api/query?search_query=$1&max_results=10" | grep -E "<title>|<id>"; sleep 3; }
+gh pr list --repo vukrosic/training-law-finder --state open; gh issue list --repo vukrosic/training-law-finder
+```
+
+Read each one about your problem (`gh pr view <n> --repo vukrosic/training-law-finder`). Without `gh`, open
+https://github.com/vukrosic/training-law-finder/pulls. Then write DONE.md: one line per known rule, open pull
+request and open question. Run at
+least three arXiv searches on the relation you have in mind. Use two terms per query (three or more often
+return nothing), `abs:` for the abstract, `%22...%22` around a phrase, and wait 3 s between queries. The API is slow: an empty answer
+after under a minute is a timeout, not "no papers" (the helper waits 90 s and retries twice). These returned
+results on 2026-11-27:
+
+```bash
+q() { curl -s --retry 2 --retry-delay 5 --max-time 90 "https://export.arxiv.org/api/query?search_query=$1&max_results=10" | grep -E "<title>|<id>"; sleep 3; }
 q 'abs:%22learning+rate%22+AND+abs:forgetting'
 q 'all:forgetting+AND+all:pretraining'
 q 'abs:%22weight+decay%22+AND+abs:forgetting'
@@ -241,7 +261,9 @@ Fill every `\fillme{...}` in paper.tex. Rules:
 - If the question changed during the run, say so in one sentence in the section "How this paper was
   written", with the reason from NOTES.md.
 - Abstract at most 180 words; 4 to 6 pages; plain words; define each term at first use with an example value.
-- Every number in the text is a row of CLAIMS.md, with the command that prints it. Use `core/score.py` for
+- Every number in the text is a row of CLAIMS.md, with the command that prints it, also example values
+  ("S is about 2.0 for a typical run") and numbers with one or two decimals. build_paper checks only numbers
+  with 3 or more decimals; the rest are on you. Use `core/score.py` for
   score 1 and `tools/novelty_check.py ... ` for slices. Copy numbers from the command output, never round
   them differently.
 - Cite `tlf2026repo` and `rosic2026forgetting`, and the papers of LITERATURE.md (add them to refs.bib with
