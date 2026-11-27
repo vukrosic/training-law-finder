@@ -1,10 +1,21 @@
 # Directions: which problem to work on
 
-When the user does not choose a problem, pick from this list, top first. Each entry says how strong the
-direction is, why a new formula is likely, the open tasks, and the numbers to beat. Every open task is a
-fair target under [novelty.md](novelty.md): it is listed as open, with no formula that fixes it. A paper that
-closes one cites this file and says which task it answers. When a paper closes a task, move it to the
-problem's "Known" list in novelty.md and put the formula in `problems/<problem>/known/` or on the leaderboard.
+When the user does not choose a problem, pick from this list, top first. Every open task is an
+**understanding question**: how does target T change with knob K? It is never a hunt for something that may
+not exist, such as "the best learning rate". So every paper ends with a result, even when no new formula wins:
+the measured map of T against K, the fitted formula, where it breaks, and which published claims these runs
+confirm, contradict or leave untested.
+
+Each task is a fair target under [novelty.md](novelty.md): it is listed as open, with no formula that fixes it.
+A paper that answers one cites this file and says which question it answers. When a paper adds a formula,
+move it to the problem's "Known" list in novelty.md and put the formula in `problems/<problem>/known/` or on
+the leaderboard; when it adds a measured map, add one line under the question with the paper's folder.
+
+The map for any knob, one command (about 2 s):
+
+```bash
+python3 tools/knob_map.py <problem> <knob> --formula <best formula>
+```
 
 Slice numbers come from `python3 tools/novelty_check.py <problem> <best formula> --ablation <any>`: the
 held-out RMSE when one value of that setting is left out in turn. Lower is better.
@@ -21,24 +32,31 @@ constants but fails the constants rule). **Floor:** 0.0126. The gap is 0.0315, m
 sum after the facts, but its formula has known holes with large errors, listed below. Published formulas from
 other groups score far worse here (cumulative weight decay: 0.8012). Each score run takes 2 s on a laptop.
 
-**Open tasks:**
+**Open questions** (map numbers from `tools/knob_map.py forgetting <knob> --formula
+problems/forgetting/formulas/end_z2.py`, 2026-11-27):
 
-1. **Weight decay.** Held out one value at a time, end_z2 misses by 12.1 points (NEXT-STEPS.md check 3, which
+1. **How does the share kept change with weight decay?** Held out one value at a time, end_z2 misses by 12.1 points (NEXT-STEPS.md check 3, which
    also holds out weight decay 0; novelty_check skips that group because it has 71% of the rows). With weight
    decay 0 held out the error is 33.8 points. Idea to test, from the moving-average view of Bergsma et al.
    (arXiv:2509.25380): kept = exp(-wd × S) / (1 + (r S)^q), weight decay acting next to the learning-rate sum
-   S. Not tested by us.
-2. **Window position.** The formula has no term for when the facts were shown. Window slice 0.1002 for end_z2
+   S. Not tested by us. Map: matched pairs against weight decay 0 lose 0.025, 0.050 and 0.075 at weight decay 0.1,
+   0.3 and 1.0; end_z2 predicts -0.112 at 1.0, too steep. Published claims to check: forgetting set by the
+   cumulative weight decay (Bordt et al. 2025, `formulas/cum_wd.py`), the moving-average time scale
+   1/(learning rate × weight decay) (Bergsma et al.), rule 5 of the published paper.
+2. **How does the share kept change with when the facts were shown (window)?** The formula has no term for it. Window slice 0.1002 for end_z2
    and 0.1216 for end_z3; the published paper gives 8.5 points. Only window B is held out on that slice (A has
    275 of 375 runs), so it cannot pass gate 1B alone: a window term must win on width. The learning rate during
    the window is not a column: rebuild it from sched, steps, warmup, peak, min_lr_frac and fwlo/fwhi with the
    schedule code of `families/llm/testbed-facts-v1/env/train.py`. The 26 crw runs lack their restart settings.
-3. **Minimum learning rate.** min_lr_frac slice 0.0553 for end_z2 and 0.0897 for end_z3: the end_z3 terms help
-   on width but hurt here.
-4. **The curve inside the run.** Fitted on end points, the error on readings inside the run is 8.0 points
+   Map: window B keeps 0.224 more than A in 123 matched pairs; end_z2 predicts 0.204. Published claim to check:
+   rule 6 of the published paper (later facts kept more, the direction only).
+3. **How does the share kept change with the minimum learning rate (min_lr_frac)?** min_lr_frac slice 0.0553 for end_z2 and 0.0897 for end_z3: the end_z3 terms help
+   on width but hurt here. Published claim to check: lower learning rate after the facts keeps more.
+4. **How does the share kept change during the run, step by step?** Fitted on end points, the error on readings inside the run is 8.0 points
    (NEXT-STEPS.md check 4). One formula for the whole curve is open.
-5. **Peak learning rate at width 64.** The formula says a higher peak keeps more there; the runs show the
-   opposite (NEXT-STEPS.md, schedule picker).
+5. **How does the share kept change with the peak learning rate, at each width?** At width 64 the formula says a higher peak keeps more there; the runs show the
+   opposite (NEXT-STEPS.md, schedule picker). Published claim to check: rule 4 (a higher peak costs less than its
+   size, least in small models).
 
 ## 2. Final-loss (medium)
 
@@ -53,14 +71,17 @@ on the leaderboard yet. It is medium, not strong: there is no paper on these run
 published laws (Chinchilla, the annealing law, the multi-power law) already cover the main terms, so a new
 term has to beat them.
 
-**Open tasks:**
+**Open questions** (map numbers from `tools/knob_map.py final-loss <knob> --formula
+problems/final-loss/formulas/lr_area.py`, 2026-11-27):
 
-1. **Large widths.** The largest errors are at widths 768 and 1024 (problem README).
-2. **Minimum learning rate.** min_lr_frac slice 0.1269 for lr_area, its worst slice.
-3. **Heads and sequence length.** Slices 0.1100 and 0.1106 for lr_area; no formula has a term for either.
-4. **Schedule laws from the literature.** The annealing law (Tissue et al. 2024, arXiv:2408.11029) and the
+1. **How does the final loss change with width at the largest widths?** The largest errors are at widths 768 and 1024 (problem README).
+2. **How does the final loss change with the minimum learning rate?** min_lr_frac slice 0.1269 for lr_area, its
+   worst slice. Map: against min_lr_frac 0, the 193 matched pairs at 0.1 end 0.0079 lower; lr_area predicts
+   0.0097 higher and gets the sign right in 87 of 193.
+3. **How does the final loss change with the number of heads, and with sequence length?** Slices 0.1100 and 0.1106 for lr_area; no formula has a term for either.
+4. **Which published schedule laws do these runs confirm or contradict?** The annealing law (Tissue et al. 2024, arXiv:2408.11029) and the
    multi-power law (Luo et al. 2025, arXiv:2503.12811) are not on the leaderboard. Adding one as a published
-   baseline is useful; beating it is a paper.
+   baseline, with where it fits and where it breaks, is a result; beating it is a new formula.
 
 ## Not ready yet
 

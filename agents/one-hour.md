@@ -1,8 +1,13 @@
 # A formula paper in one hour
 
 Follow this file when the student asks for a paper in a fixed time, for example "write me a research paper in
-1 hour". You work alone and finish a NeurIPS-style PDF with one new formula or rule, checked by
-[novelty.md](novelty.md), in 60 minutes. The student may talk to you at any time.
+1 hour". You work alone and finish a NeurIPS-style PDF in 60 minutes that answers one understanding question:
+**how does target T change with knob K?** (for example: how does the share of facts kept change with weight
+decay?). Never hunt for something that may not exist, such as "the best learning rate". Every run ends with a
+result. If a new formula passes [novelty.md](novelty.md), the paper reports it; if not, it is a
+**measured-relationship paper**: the map of T against K, the fitted leaderboard formula, where it breaks, and
+which published claims the runs confirm, contradict or leave untested. That is a correct paper, not a failure.
+The student may talk to you at any time.
 
 This file replaces START.md steps 2 to 6. Do not read the long list of step 2; read only:
 README.md, this file, [novelty.md](novelty.md), [directions.md](directions.md), and at minute 3 the problem's
@@ -25,7 +30,7 @@ drafts/<slug>/        the paper, committed later only if the student says so
   formula.py          the new formula; ablation.py: the same without the new part
   CLAIMS.md           every number in the paper with the command that prints it
   NOVELTY.md          the gates, format in novelty.md
-  figures/ results/   from tools/paper_figures.py and tools/novelty_check.py
+  figures/ results/   from tools/paper_figures.py, tools/novelty_check.py and tools/knob_map.py
 ```
 
 The scratch folder is always `work/one-hour/`. `<slug>` names only the draft folder: short and plain, for
@@ -44,9 +49,9 @@ python3 tools/clock.py stage "formula search"
 |---|---|---|
 | 0-3 | Start and machine | clock started, MACHINE.md written, one score run timed |
 | 3-6 | Problem | problem chosen, slice map of the best formula printed |
-| 6-12 | What is known | DONE.md and LITERATURE.md written, target rule chosen |
+| 6-12 | What is known | DONE.md and LITERATURE.md written, question chosen, knob map saved |
 | 12-35 | Formula search | SCORES.md has the candidates, the best one picked |
-| 35-40 | Gates | novelty_check run, NOVELTY.md written (pass, or a negative result) |
+| 35-40 | Gates | novelty_check run, NOVELTY.md written (new formula, or measured relationship) |
 | 40-52 | Writing | paper.tex filled, figures and CLAIMS.md made |
 | 52-57 | Check and build | verify_claims passes, PDF built, paper read once from the start |
 | 57-60 | Report | short report to the student |
@@ -118,9 +123,21 @@ q 'all:%22scaling+law%22+AND+all:%22learning+rate+schedule%22'
 ```
 
 Write LITERATURE.md: the 3 to 5 closest papers, one line each with the arXiv id, what they predict and how
-your target differs. Then choose the target in one sentence, for example "a term for when the facts were shown
-fixes the window slice". It must be an open question in DONE.md or directions.md, not a known rule.
-Now pick `<slug>` from the target.
+your question differs. Then choose the question, one of the open questions of directions.md (or one in
+DONE.md that no source answers), in the form "how does T change with K?", for example "how does the share
+kept change with weight decay?". Now pick `<slug>` from it, and save the map at once, so a result exists
+whatever the formula search finds:
+
+```bash
+mkdir -p drafts/<slug>/results drafts/<slug>/figures
+nice -n 10 python3 tools/knob_map.py forgetting wd --formula problems/forgetting/formulas/end_z2.py \
+    --out drafts/<slug>/results/knob_map.json --plot drafts/<slug>/figures/knob_map.png
+```
+
+It prints the mean measured and predicted target at each knob value, where the formula breaks, and matched
+pairs (runs equal in every other setting): the measured change, the predicted change, and in how many pairs
+the formula gets the sign right. For each published claim about K in LITERATURE.md and directions.md, write
+one line in DONE.md: confirmed, contradicted or untested by these runs, with the number from the map.
 
 ### 12-35 min: formula search
 
@@ -168,9 +185,17 @@ to be known, or to come from a mistake. Before NOVELTY.md, check these and write
   the window", "integrated learning rate") in the repo files and on arXiv.
 
 Write NOVELTY.md as in [novelty.md](novelty.md#noveltymd-format). If gates 1-3 fail, do not search more:
-write a negative-result paper. Its title says what did not work, and it reports the best candidate, by how
-much it missed, and what the student could try next. A clear negative result is a correct paper; a weak win
-dressed up as new is not.
+write the line `Result: measured relationship` and the **measured-relationship paper**. Its title states the
+relationship ("How Weight Decay Changes Forgetting in 375 Small Language Models"). It contains:
+
+1. the map of T against K and the matched pairs (tools/knob_map.py), with the figure;
+2. the fitted leaderboard formula: what it predicts at each K value, and the sign agreement in the pairs;
+3. where it breaks: the K values and slices with the largest held-out error;
+4. the table of published claims about K: confirmed, contradicted or untested, each with its number;
+5. the best candidate you tried, with its numbers, as a tried formula, not a new rule.
+
+A measured relationship is a correct paper; a weak win dressed up as new is not. A paper with a new formula
+contains items 1 to 4 too.
 
 ### 40-52 min: writing
 
@@ -181,6 +206,10 @@ nice -n 10 python3 tools/paper_figures.py forgetting drafts/<slug>/formula.py --
 ```
 
 Fill every `\fillme{...}` in paper.tex. Rules:
+
+- Every paper has the section "How T changes with K" (the knob map, `figures/knob_map.png`) and the table of
+  published claims (confirmed, contradicted, untested). In a measured-relationship paper, the section "The
+  rule and the formula" describes the fitted leaderboard formula and the best candidate you tried.
 
 - Abstract at most 180 words; 4 to 6 pages; plain words; define each term at first use with an example value.
 - Every number in the text is a row of CLAIMS.md, with the command that prints it. Use `core/score.py` for
@@ -214,8 +243,8 @@ in one line.
 ### 57-60 min: report
 
 Run `python3 tools/clock.py stage "report"` and `python3 tools/clock.py report`, and copy its table to
-`drafts/<slug>/STAGES.md`. Tell the student in under 10 short lines: the title, the rule in one sentence,
-score 1 against the best leaderboard formula, how many candidates you scored, which gates passed, the PDF
+`drafts/<slug>/STAGES.md`. Tell the student in under 10 short lines: the title, the new rule (if any),
+the answer to the question in one sentence, score 1 against the best leaderboard formula, how many candidates you scored, which gates passed, the PDF
 path, the minutes used, and what is not checked (score 2 at least, unless measured). Then ask
 two questions in one message:
 
@@ -228,7 +257,7 @@ two questions in one message:
    --author <student> --record` and `python3 core/leaderboard.py <problem>`, and put the formula, scores.jsonl
    and LEADERBOARD.md in the same pull request.
 
-A negative-result paper can go in the gallery; its formula does not go on the leaderboard.
+A measured-relationship paper can go in the gallery; it has no new formula for the leaderboard.
 
 ## Hard rules
 

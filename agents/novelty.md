@@ -1,9 +1,11 @@
 # Novelty checklist for a formula paper
 
-A paper from this repo claims one new formula or rule. This file says what counts as new and what does not.
-The paper folder `drafts/<slug>/` must hold `NOVELTY.md`, filled in as at the bottom of this file.
-`tools/build_paper.py` refuses to build unless NOVELTY.md says `Gates 1-6: PASS`. The other way to build is a
-paper whose title says it is a negative result.
+A paper from this repo answers one question, "how does target T change with knob K?". It may claim a new
+formula; this file says what counts as new and what does not. The paper folder `drafts/<slug>/` must hold
+`NOVELTY.md`, filled in as at the bottom of this file. `tools/build_paper.py` builds a paper only if NOVELTY.md
+says `Gates 1-6: PASS`, or `Result: measured relationship` (no new formula: the paper reports the map of T
+against K, the fitted leaderboard formula, where it breaks, and the published claims it checks). A
+measured-relationship paper still needs gates 4 to 6 for what it does claim.
 
 The biggest risk is presenting work that is already done as new. When in doubt, it is not new.
 
@@ -118,5 +120,10 @@ Tested range sentence, the slices where the formula is worse, the number of cand
 Gates 1-6: PASS
 ```
 
-Write `Gates 1-6: PASS` only when every gate passed. Otherwise write which gate failed, and title the paper as
-a negative result (for example "A Window Term Does Not Improve Held-Out Forgetting Predictions").
+Without a new formula, the last line is `Result: measured relationship` after the gate that failed, and
+gates 4-6 cover what the paper does claim (the map, the claims table).
+
+Write `Gates 1-6: PASS` only when every gate passed. Otherwise write which gate failed and the line
+`Result: measured relationship`, and title the paper by the relationship it measured (for example "How the
+Time of the Facts Changes Forgetting in 375 Small Language Models"). Its best candidate goes in the paper as a
+tried formula with its numbers, never as a new rule.
