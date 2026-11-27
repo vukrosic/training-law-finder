@@ -18,6 +18,7 @@ family:  {kind: id, unit: name, meaning: "llm rows: the tag up to the first unde
 file:    {kind: id, unit: name, meaning: "results file the row came from"}
 machine: {kind: id, unit: name, meaning: "gpu, mac, cpu or kaggle"}
 device:  {kind: id, unit: name, meaning: "cpu, cuda or mps"}
+sweep:   {kind: id, unit: name, meaning: "lr-curve rows: every setting except the learning rate, joined; rows with the same value form one learning-rate sweep"}
 sname:   {kind: id, unit: name, meaning: "short name of the learning-rate schedule"}
 
 # model size
