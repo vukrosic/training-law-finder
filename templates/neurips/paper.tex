@@ -96,7 +96,8 @@ Claim (source) & Verdict & Our number \\
 \fillme{Tested range copied from the problem README, for example: All runs are small scale: widths 64 to 1024, 512 to 4,096 steps. Every setting that was fixed. The slices where the new formula is worse. Score 2 (predictions written before the runs exist) was not measured in this study, unless it was.}
 
 \section{Reproduce}
-Every number in this paper is a row of \texttt{CLAIMS.md} in \texttt{drafts/\fillme{slug}/}, with the command that prints it from a fresh clone of \url{https://github.com/vukrosic/training-law-finder}. \texttt{python3 tools/verify\_claims.py drafts/\fillme{slug}} reruns all of them. No training is needed.
+Every number in this paper is a row of \texttt{CLAIMS.md} in \texttt{drafts/\fillme{slug}/}, with the command that prints it from a fresh clone of \url{https://github.com/vukrosic/training-law-finder}. This command reruns all of them; no training is needed:
+\begin{center}\small\texttt{python3 tools/verify\_claims.py drafts/\fillme{slug}}\end{center}
 
 \section*{How this paper was written}
 The research and the writing of this paper were done by an AI agent (\fillme{model}) in \fillme{N hours}, at the request of the author, following \texttt{agents/paper-run.md} of the training-law-finder repository \citep{tlf2026repo}. The agent chose the problem, searched for the formula, ran every check and wrote the text. The author \fillme{did not change the text / changed: ...}. It has not been checked by a person. The novelty checks it passed are in \texttt{NOVELTY.md} next to this file.

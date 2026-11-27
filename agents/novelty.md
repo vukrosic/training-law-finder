@@ -19,6 +19,9 @@ python3 tools/novelty_check.py <problem> drafts/<slug>/formula.py --ablation dra
 ```
 
 `ablation.py` is the new formula with the new part removed (the term set to zero, or the old form put back).
+When the new part replaces several terms of the reference, gate 3 uses that ablation, and the paper also
+states the gain over the reference itself on width; under 0.005 per constant it goes in Limits. A candidate
+that passes only gate 1C (fewer constants, no better score) needs no ablation drop: it adds nothing to remove.
 "Leaderboard" means every formula in `problems/<problem>/scores.jsonl` plus the reported variants in
 `problems/<problem>/known/`. A "slice" holds out one value of one setting at a time: width (that is score 1),
 layers, steps, peak learning rate, weight decay, window and so on. The **reference** is the leaderboard or

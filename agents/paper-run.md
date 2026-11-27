@@ -118,10 +118,18 @@ rule, it ends in a paper: which name should go on it as the author? If it finds 
 measured result in notes, not a paper. May I open a draft pull request that names my question, so others
 working on the repo see it, and push results to it as I go?"
 If no answer comes by the writing stage, use the name from `git config user.name`, or "Student" when it is
-empty, and say so in the report so they can change it. A student who is away answers no to every question
+empty or is the repo owner `vukrosic` (a clone of someone else's repo keeps the owner's name; test run 3 put
+it on a student paper), and say so in the report so they can change it. A student who is away answers no to every question
 of the report: nothing is shared, recorded or sent until they say yes.
 
 Write MACHINE.md in 5 lines: CPU and memory, GPU, LaTeX (or none), Python packages, seconds per score run.
+Time one score run on your own problem with its ★ formula:
+`time nice -n 10 python3 core/score.py <problem> problems/<problem>/formulas/<★ formula>.py`. On 2026-11-27,
+forgetting took under 1 s and forgetting-curve (10,264 rows) about 24 s; novelty_check refits every
+leaderboard formula on every slice, so it takes about 10 to 100 score runs (over 3 minutes on
+forgetting-curve). Run it in the foreground with a 10-minute timeout, not in the background. A formula may
+build its arrays once in `fit` and predict all rows at once with numpy; a per-row Python loop inside
+least_squares is what makes a score slow.
 Missing packages: `pip install -r requirements.txt`. No LaTeX is fine: build_paper writes a zip for Overleaf.
 Ask the student only if something blocks the work, for example Python itself is missing.
 
@@ -171,11 +179,12 @@ request, finding and open question. Once the starting question is chosen, open t
 names it, if the student said yes (rule 2). Run at
 least three arXiv searches on the relation you have in mind. Use two terms per query (three or more often
 return nothing), `abs:` for the abstract, `%22...%22` around a phrase, and wait 3 s between queries. The API is slow: an empty answer
-after under a minute is a timeout, not "no papers" (the helper waits 90 s and retries twice). These returned
+after under a minute is a timeout, not "no papers" (the helper waits 90 s and retries twice). The helper prints the HTTP code: `HTTP 429` is the rate limit (other
+sessions on the same machine share it), not "no papers": wait a minute and rerun that query. These returned
 results on 2026-11-27:
 
 ```bash
-q() { curl -s --retry 2 --retry-delay 5 --max-time 90 "https://export.arxiv.org/api/query?search_query=$1&max_results=10" | grep -E "<title>|<id>"; sleep 3; }
+q() { curl -s -w "HTTP %{http_code}\n" --retry 2 --retry-delay 5 --max-time 90 "https://export.arxiv.org/api/query?search_query=$1&max_results=10" | grep -E "<title>|<id>|^HTTP"; sleep 3; }
 q 'abs:%22learning+rate%22+AND+abs:forgetting'
 q 'all:forgetting+AND+all:pretraining'
 q 'abs:%22weight+decay%22+AND+abs:forgetting'
@@ -193,8 +202,11 @@ nice -n 10 python3 tools/knob_map.py forgetting wd --formula problems/forgetting
     --out work/paper-run/maps/wd.json --plot work/paper-run/maps/wd.png
 ```
 
-It prints the mean measured and predicted target at each knob value, where the formula breaks, and matched
-pairs (runs equal in every other setting): the measured change, the predicted change, and in how many pairs
+On a problem with several readings per run (forgetting-curve), the columns read off at each reading or
+computed from the knob differ in every pair, and the map prints no pairs. Leave them out of the matching and
+keep the position column: `--ignore t_now,S_now,lr_now,n_after,S_end,rd_t,rd_S,rd_lr` gave 1,120 window pairs
+on forgetting-curve (equal frac). It prints the mean measured and predicted target at each knob value, where
+the formula breaks, and matched pairs (runs equal in every other setting): the measured change, the predicted change, and in how many pairs
 the formula gets the sign right. For each published claim about K in LITERATURE.md and directions.md, write
 one line in DONE.md: confirmed, contradicted or untested by these runs, with the number from the map.
 
@@ -235,7 +247,10 @@ candidates of the old question stay in SCORES.md and count in the total.
 ### Gates
 
 Copy the best candidate to `work/paper-run/formulas/best.py`, and the same formula without the new part to
-`work/paper-run/formulas/no_new_part.py`. Then:
+`work/paper-run/formulas/no_new_part.py` (the new part set to zero or to 1, everything else kept). When the
+new part replaces several terms of the reference, also report the gain over the reference itself on width;
+if it is under 0.005 per constant, say so in Limits, with both numbers (test run 3: 0.0260 against the
+ablation, 0.0040 against clock_zb). Then:
 
 ```bash
 nice -n 10 python3 tools/novelty_check.py forgetting work/paper-run/formulas/best.py \
@@ -253,6 +268,9 @@ to be known, or to come from a mistake. Check these and write one line each in N
 - **Tries.** How many candidates you scored before this one, over all questions.
 - **Chosen numbers.** Any number you fixed by comparing scores (an exponent tried at a few values) counts in
   `CONSTANTS`. Then rerun novelty_check. If it prints WEAK, the abstract says "weak".
+- **Scripts.** `work/` is git-ignored and verify_claims runs every command on a fresh clone. Any helper you
+  wrote during the search whose numbers go in the paper (matched pairs, a schedule rebuild) moves to
+  `drafts/<slug>/checks.py` with one subcommand per check, and CLAIMS.md calls it from there.
 - **Gate 4, in full.** Search for the new part itself, not only the topic: its form ("learning rate inside
   the window", "integrated learning rate") in the repo files and on arXiv.
 
@@ -314,7 +332,9 @@ python3 tools/build_paper.py drafts/<slug>
 ```
 
 It checks the files, citations, the AI line, NOVELTY.md (it needs `Gates 1-6: PASS`), the knob map and the
-tested range, reruns CLAIMS.md and builds the PDF. Fix what it reports. Then read the PDF text once from the
+tested range, reruns CLAIMS.md and builds the PDF. Fix what it reports. The claims rerun takes minutes on a
+large problem: after a fix to the text only, with CLAIMS.md and the scripts unchanged since the last pass of
+`tools/verify_claims.py`, rebuild with `--no-verify`. Then read the PDF text once from the
 start as a strict reviewer: is the rule clear in one sentence, is every claim held-out, is anything said
 that the numbers do not show?
 

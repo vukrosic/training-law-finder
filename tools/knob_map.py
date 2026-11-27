@@ -60,6 +60,8 @@ def main():
     ap.add_argument("knob", help="a setting column, for example wd, window, min_lr_frac, peak, steps, width")
     ap.add_argument("--formula", required=True, help="the formula whose fit is shown (the best leaderboard one, or yours)")
     ap.add_argument("--base", help="the value the pairs compare against (default: the most common value)")
+    ap.add_argument("--ignore", default="", help="comma-separated columns not held equal in the pairs: columns read off at "
+                    "each reading or computed from the knob (for example t_now,S_now,lr_now,n_after,S_end on forgetting-curve)")
     ap.add_argument("--out", help="write the numbers as JSON here")
     ap.add_argument("--plot", help="write a PNG of the map here (needs matplotlib)")
     a = ap.parse_args()
@@ -98,7 +100,11 @@ def main():
     scal = [k for k in keep if k != a.knob and all(not isinstance(d[0].get(k), (list, dict)) for d in data)]
     tied = [k for k in scal if all(len({str(d[0].get(k)) for d in data if knob_key(d) == v}) == 1 for v in values)
             and len({str(d[0].get(k)) for d in data}) > 1]
-    match = [k for k in scal if k not in tied]
+    ignore = {c.strip() for c in a.ignore.split(",") if c.strip()}
+    bad = sorted(ignore - set(keep))
+    if bad:
+        raise SystemExit(f"--ignore: {', '.join(bad)} not setting columns of {a.problem}")
+    match = [k for k in scal if k not in tied and k not in ignore]
     base = a.base if a.base is not None else Counter(knob_key(d) for d in data).most_common(1)[0][0]
     if a.base is not None:
         base = next((v for v in values if str(v) == a.base), None)
@@ -140,7 +146,9 @@ def main():
             "|---|---|---|---|---|---|"]
     out += [f"| {r['value']} | {r['pairs']} | {fmt(r['measured_change'])} | {fmt(r['predicted_change'])} | {r['sign_right']} of {r['pairs']} | {fmt(r['change_rmse'])} |" for r in pair_rows]
     if not pair_rows:
-        out.append("(no matched pairs: no two runs differ only in this knob)")
+        out.append("(no matched pairs: no two runs differ only in this knob. If the rows hold several readings per run, "
+                   "columns read off at each reading or computed from the knob differ in every pair: rerun with "
+                   "--ignore <those columns> and keep a position column such as frac)")
     print("\n".join(out))
 
     res = {"problem": a.problem, "knob": a.knob, "formula": a.formula, "base": base, "matched_on": match,

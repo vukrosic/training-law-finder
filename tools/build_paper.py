@@ -18,7 +18,8 @@ Checks before the build:
 6. range      NOVELTY.md names the problem ("Problem: forgetting") and the Limits section of paper.tex holds
               every number of the "Tested range:" line of problems/<problem>/README.md
 7. listed     every number with 3 or more decimals in the text of paper.tex (not in math, not a rule
-              number such as 0.005) is in the number column of CLAIMS.md
+              number such as 0.005, not a number written in formula.py such as the normaliser 8e-3) is in the
+              number column of CLAIMS.md
 8. claims     every claim in CLAIMS.md reproduces (tools/verify_claims.py)
 
 The build writes work/build/<slug>/ (git ignores work/), copies the PDF to drafts/<slug>/paper.pdf (git
@@ -77,16 +78,21 @@ def check(folder, draft):
         if not ab or "weak" not in ab.group(1).lower():
             errs.append('weak: results/novelty.json says the gates passed by under 0.002; the abstract must say "weak"')
     errs += check_range(body, nov)
-    errs += check_listed(body, open(os.path.join(folder, "CLAIMS.md")).read())
+    fpath = os.path.join(folder, "formula.py")
+    errs += check_listed(body, open(os.path.join(folder, "CLAIMS.md")).read(),
+                         open(fpath).read() if os.path.exists(fpath) else "")
     return errs
 
 
-def check_listed(body, claims):
+def check_listed(body, claims, formula=""):
     text = body.split("\\begin{document}", 1)[-1]
     text = re.sub(r"\\(includegraphics|input|bibliography\w*)(\[[^\]]*\])?\{[^}]*\}", "", text)
     # formulas (math mode) and the repo's fixed rule numbers are not measured claims
     text = re.sub(r"\\begin\{(equation|align|gather)\*?\}.*?\\end\{\1\*?\}|\$\$.*?\$\$|\$[^$]*\$|\\\[.*?\\\]", "", text, flags=re.S)
     found = set(re.findall(r"(?<![\w.])\d+\.\d{3,}", text)) - RULE_NUMBERS
+    # numbers of the formula's own definition (a normaliser such as 0.008 = 8e-3) are not measured claims
+    defined = {float(t) for t in re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?:e-?\d+)?", formula)}
+    found = {n for n in found if float(n) not in defined}
     listed = set()
     for ln in claims.splitlines():
         cells = [c.strip() for c in ln.strip().strip("|").split("|")]
