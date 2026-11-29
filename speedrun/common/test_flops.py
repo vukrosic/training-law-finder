@@ -69,6 +69,14 @@ def main():
     _, m = cost(lambda: (x.softmax(-1) * 2).sum())
     assert not m.nonstandard, m.nonstandard
 
+    # a matmul written as broadcast multiply + sum costs the same as the matmul (from closed PR #25)
+    W = torch.randn(64, 64, requires_grad=True)
+    xb = torch.randn(8, 32, 64)
+    mm, _ = cost(lambda: (xb @ W).sum().backward())
+    ew, _ = cost(lambda: (xb[..., None] * W).sum(-2).sum().backward())
+    assert abs(ew - mm) / mm < 0.05, (mm, ew)
+    print(f"  {'hidden matmul / matmul':28s} {ew / mm:>12.3f}")
+
     # heavy op without a formula: listed
     _, m = cost(lambda: torch.linalg.lstsq(s, s))
     assert m.unknown_heavy or m.by_op.get("linalg_lstsq"), dict(m.by_op)
