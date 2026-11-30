@@ -1,0 +1,17 @@
+{
+  "name": "post-training",
+  "version": 1,
+  "model": "SmolLM2 base models (135M, 360M, 1.7B) post-trained with reinforcement learning",
+  "data": "tasks.py: Countdown and arithmetic at 4 levels, numpy, made locally; FineWeb-Edu text for forgetting (huggingface.co/datasets/vukrosic/training-law-speedrun)",
+  "metric": "acc",
+  "lower_is_better": false,
+  "decimals": 3,
+  "eval_items": 320,
+  "constraint": "rl_flops",
+  "budget": 1e14,
+  "budgets": {"135M": 1e14, "360M": 2.7e14, "1.7B": 1.27e15},
+  "forget_cap": 0.05,
+  "fields": ["version", "model", "acc0", "dloss", "params", "train_seconds"],
+  "hardware": "135M: MacBook CPU (fp32, under 1 GB); 360M and 1.7B: one 16 GB GPU. The FLOP count is the same everywhere",
+  "baseline": null
+}

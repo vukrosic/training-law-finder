@@ -14,6 +14,7 @@ fast the machine is.
 | track | model | data | metric | constraint | hardware | best |
 |---|---|---|---|---|---|---|
 | [lm-tiny](tracks/lm-tiny/) | language model | FineWeb-Edu | validation bits per byte | 1e14 training FLOPs (every op), 16 MB artifact | MacBook (M4, mps) | 1.7682 bpb |
+| [post-training](tracks/post-training/) | SmolLM2 135M / 360M / 1.7B + RL | Countdown + arithmetic (numpy) | held-out accuracy, FineWeb-Edu loss rise at most 0.05 | 1e14 / 2.7e14 / 1.27e15 RL FLOPs, counted per token | laptop CPU (135M), one 16 GB GPU | not run yet |
 
 Planned:
 
