@@ -34,6 +34,7 @@ import json
 import math
 import os
 import sys
+import warnings
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -89,7 +90,9 @@ def main():
     a = ap.parse_args()
     problem = load_problem(a.problem)
     formula = load_module(a.formula, "formula")
-    res = score(problem, formula, problem.rows(a.family), a.measured)
+    with warnings.catch_warnings(record=True) as caught:  # numpy overflow during a fit: counted, not printed
+        warnings.simplefilter("always")
+        res = score(problem, formula, problem.rows(a.family), a.measured)
     k = getattr(formula, "CONSTANTS", None)
     print(f"problem   {a.problem}  family={a.family or 'all'}{'  measured columns on' if a.measured else ''}  ({res['n_rows']} rows, {res['n_groups']} groups by {problem.GROUP_BY})")
     print(f"formula   {a.formula}  constants={k}")
@@ -97,6 +100,8 @@ def main():
     print(f"worst     {res['worst']:.4f}  at {problem.GROUP_BY}={res['worst_group']}")
     print(f"in-sample {res['in_sample']:.4f}  (not the score)")
     print("per group " + "  ".join(f"{g}:{v:.4f}" for g, v in res["per_group"].items()))
+    if caught:
+        print(f"note      {len(caught)} numpy warnings during fitting (for example overflow in exp); harmless when score 1 is a finite number")
     if a.record:
         sha = hashlib.sha256(open(a.formula, "rb").read()).hexdigest()[:12]
         rec = {"date": datetime.date.today().isoformat(), "name": a.name or os.path.basename(a.formula),

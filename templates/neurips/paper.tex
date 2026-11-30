@@ -1,0 +1,108 @@
+% Formula-discovery paper from training-law-finder. Copy this folder's paper.tex and refs.bib to drafts/<slug>/,
+% replace every \fillme{...}, then build:  python3 tools/build_paper.py drafts/<slug>
+% The build refuses to finish while a \fillme is left. Every number in the text must be a row of CLAIMS.md.
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{tlf_neurips}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\graphicspath{{figures/}}
+\newcommand{\fillme}[1]{{\color{red}[#1]}}
+
+\title{\fillme{Title: the rule in plain words, for example ``Facts Shown Later in Training Are Forgotten Faster per Unit of Learning Rate''}}
+% The author is the user who asked for the paper. The AI agent is not an author: the line below and the last section say what it did.
+\author{\fillme{Your name} \\ \fillme{Affiliation, or Independent} \\ \texttt{\fillme{contact, or leave out this line}}}
+\tlfnotice{Preprint. The research and the writing were done by an AI agent (\fillme{model name, for example Claude Opus}) for the author. Not checked by a person.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\fillme{At most 180 words. What is predicted, from which settings, the rule in one sentence, score 1 of the new formula against the best leaderboard formula (both with units and constants), the slice it fixes if any, and the main limit: the tested range.}
+\end{abstract}
+
+\section{Introduction}
+\fillme{One paragraph: the number predicted and why a lab would want it. One paragraph: what was known (the leaderboard of \citet{tlf2026repo} and the published rules of \citet{rosic2026forgetting}) and what was missing. One paragraph: the new rule in one sentence and the claims, each with its number.}
+
+\paragraph{Claims.}
+\begin{enumerate}
+  \item \fillme{The formula, in one sentence.}
+  \item \fillme{Score 1 (held-out RMSE over model widths) against the best leaderboard formula.}
+  \item \fillme{The slice it fixes, or why it is simpler.}
+  \item \fillme{The range where it was tested.}
+\end{enumerate}
+
+\section{Setup}
+\fillme{Problem, data and scoring, from problems/<problem>/README.md: the number of runs, the settings that vary, the target, and how score 1 holds out one model width at a time. Define score 1 with a small example. Name the noise floor.}
+
+\section{The rule and the formula}
+\fillme{The rule in words first, then the formula as a numbered equation. Define every symbol at first use with an example value. Say which constants are fitted and how many. Say what the new part means.}
+\begin{equation}
+\fillme{formula}
+\label{eq:main}
+\end{equation}
+
+\section{Results}
+\begin{table}[t]
+\caption{\fillme{Held-out error (RMSE, lower is better) when one value of a setting is left out in turn. Takeaway in one sentence.} Numbers from \texttt{tools/novelty\_check.py}.}
+\label{tab:slices}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Formula & Constants & Score 1 (width) & \fillme{slice} & \fillme{slice} \\
+\midrule
+\fillme{reference leaderboard formula} & \fillme{9} & \fillme{0.0442} & & \\
+\fillme{new formula} & & & & \\
+\fillme{new formula without the new part} & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fillme{One paragraph per claim, each pointing to its table row or figure. Report where the formula is worse, not only where it is better.}
+
+% \begin{figure}[t]\centering\includegraphics[width=\linewidth]{heldout}
+% \caption{Takeaway in one sentence.}\label{fig:heldout}\end{figure}
+
+\section{How \fillme{the target} changes with \fillme{the knob}}
+% Every paper has this section. Numbers from tools/knob_map.py.
+\fillme{The measured map: the mean target at each value of the knob, and the matched pairs (runs equal in every other setting): the mean change and in how many pairs the formula gets its sign right. Then where the formula breaks: the knob value with the largest held-out error. Point to Figure knob\_map.}
+
+% \begin{figure}[t]\centering\includegraphics[width=\linewidth]{knob_map}
+% \caption{Takeaway in one sentence.}\label{fig:knobmap}\end{figure}
+
+\begin{table}[t]
+\caption{Published claims about \fillme{the knob}, checked on these runs.}
+\label{tab:claims}
+\centering\small
+\begin{tabular}{p{0.42\linewidth}lp{0.3\linewidth}}
+\toprule
+Claim (source) & Verdict & Our number \\
+\midrule
+\fillme{claim, \citet{key}} & \fillme{confirmed / contradicted / untested} & \fillme{number, or what is missing} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Closest work}
+\fillme{3 to 5 papers from LITERATURE.md, one or two sentences each: what they predict and how this rule differs. Always include \citet{rosic2026forgetting} and the leaderboard of \citet{tlf2026repo} for the forgetting problem.}
+
+\section{Limits}
+\fillme{Tested range copied from the problem README, for example: All runs are small scale: widths 64 to 1024, 512 to 4,096 steps. Every setting that was fixed. The slices where the new formula is worse. Score 2 (predictions written before the runs exist) was not measured in this study, unless it was.}
+
+\section{Reproduce}
+Every number in this paper is a row of \texttt{CLAIMS.md} in \texttt{drafts/\fillme{slug}/}, with the command that prints it from a fresh clone of \url{https://github.com/vukrosic/training-law-finder}. This command reruns all of them; no training is needed:
+\begin{center}\small\texttt{python3 tools/verify\_claims.py drafts/\fillme{slug}}\end{center}
+
+\section*{How this paper was written}
+The research and the writing of this paper were done by an AI agent (\fillme{model}) in \fillme{N hours}, at the request of the author, following \texttt{agents/paper-run.md} of the training-law-finder repository \citep{tlf2026repo}. The agent chose the problem, searched for the formula, ran every check and wrote the text. The author \fillme{did not change the text / changed: ...}. It has not been checked by a person. The novelty checks it passed are in \texttt{NOVELTY.md} next to this file.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

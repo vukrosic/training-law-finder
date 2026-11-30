@@ -11,6 +11,7 @@ One or more AI coding-agent sessions work on one project folder, `work/<topic>/`
 | writer | [writer.md](writer.md) | `PAPER.md` and figures, written from finished results only |
 | reviewer | [reviewer.md](reviewer.md) | a strict ICML review of the draft, run before any pull request |
 | watcher | [watcher.md](watcher.md) | optional: keeps every machine busy on long runs or several machines, restarts crashed runs smaller |
+| paper-run | [paper-run.md](paper-run.md) | a formula paper in a few hours, alone, written only when the gates pass (else the result goes to notes); novelty gates in [novelty.md](novelty.md), open gaps in [directions.md](directions.md) |
 
 The stages from idea to finished draft, and where the agent stops for the student, are in [WORKFLOW.md](WORKFLOW.md). The research strategy (one question for days, a blog post per study, what finished means) is in [focused-persistence.md](focused-persistence.md). One session can do every role.
 

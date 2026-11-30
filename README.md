@@ -35,6 +35,8 @@ The first three are far from their floor; loss-curve has no real runs yet. Rules
 
 All runs are small scale. Each problem README has a "Tested range:" line (final-loss: widths 24 to 1024, 512 to 16,384 steps); a paper states the range of its own data.
 
+Papers users wrote with this repo and shared: [GALLERY.md](GALLERY.md).
+
 ## Draft paper
 
 **Rules for How Language Models Forget Facts During Training** (Vuk Rosić, November 2026), AI-written, not yet checked by a person.

@@ -10,4 +10,7 @@ drafts/<slug>/
   results/    small fit, score and prediction files the draft rests on
 ```
 
+A NeurIPS-style LaTeX draft starts from `templates/neurips/` and is built with `python3 tools/build_paper.py drafts/<slug>`
+(see [agents/paper-run.md](../agents/paper-run.md)).
+
 `tools/check.py` enforces: no `.pdf`, figures under 500 KB, folder under 5 MB.
