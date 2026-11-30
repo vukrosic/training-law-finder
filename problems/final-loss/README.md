@@ -105,7 +105,8 @@ how much score 1 gets worse when that rule alone is removed and the rest is refi
 Weak spot: the worst group is width 1024 at 0.1536, almost twice the mean.
 
 All runs are FineWeb-Edu with a 1,024-token vocabulary. A second-dataset test (TinyStories, its own
-1,024-token tokenizer, same protocol) is running.
+1,024-token tokenizer, same protocol) stopped after 7 of 50 runs: the FineWeb constants do not carry over
+unchanged (RMSE 0.998), see [experiments/final-loss-transfer](../../experiments/final-loss-transfer/README.md).
 
 ## Published work to beat
 
