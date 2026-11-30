@@ -1,8 +1,13 @@
+AI draft, not checked by a person.
+
 # Which training rules survive predictions written before the runs? (working title)
 
 **Finding (placeholder):** [N] of 7 rules about small language models kept their predictions on [M] runs whose
 results did not exist when the predictions were written; [the clock of forgetting / the best learning rate
 against width] [held / failed].
+
+Status (2026-12-01): the runs stopped on 2026-11-27 before grids 1-3 finished. Score 2 is not computed and every
+result table below is empty.
 
 Draft skeleton, 2026-11-27. Result tables are filled by `python3 drafts/prereg-claims/score.py` once grids 1-3
 finish. Every number in brackets is a placeholder.
