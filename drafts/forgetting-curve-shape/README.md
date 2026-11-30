@@ -134,7 +134,7 @@ constant fits to -0.01 and gives 0.0525.
 
 ## Fresh-run test (grid 4)
 
-Grid 4 (`grids/forgetting-over-time`, 64 runs) has widths 32, 48, 96, 192, 768, 1024 and 2048 at peaks 0.002 to
+Grid 4 (`grids/forgetting-over-time` on the new-setups branch, 64 runs) has widths 32, 48, 96, 192, 768, 1024 and 2048 at peaks 0.002 to
 0.032 with cosine and constant schedules. Predictions for all 64 runs were written before any result was read:
 
 - [results/grid4_predictions.json](results/grid4_predictions.json): two_limits, ratio_clock, clock_zb, chang_power.
@@ -142,6 +142,8 @@ Grid 4 (`grids/forgetting-over-time`, 64 runs) has widths 32, 48, 96, 192, 768, 
 - [results/grid4_predictions_wide.json](results/grid4_predictions_wide.json): two_limits_wide. It predicts 0.010
   to 0.032 less kept than two_limits at widths 768 to 2048 and the same below width 96. Grid 4 has 24 runs at
   those three widths, so it decides whether c still rises with width above 512.
+
+Status (2026-12-01): not scored. 30 of the 64 runs finished before the runs stopped on 2026-11-27.
 
 Both formulas say kept only falls. Point 3 above says the cosine runs at widths 768 to 2048 will rise late and
 the constant-schedule runs will not.
@@ -152,11 +154,10 @@ the constant-schedule runs will not.
 - The window ends at 45% or 70% of the run in every run, so S_pre is tested at two window positions only. Other
   choices for it score worse: whole-run sum 0.0705, sum before the window starts 0.0642.
 - Facts are shown in one window and never again. One optimizer (Muon), one vocabulary size.
-- The data file holds 1,283 runs. The docstring of the problem says 1,441.
 
 ## Reproduce
 
-The problem folder `problems/forgetting-curve` is needed (not on main when this was written).
+Run from the repo root. The problem folder is `problems/forgetting-curve`.
 
 ```bash
 python3 core/score.py forgetting-curve drafts/forgetting-curve-shape/two_limits.py
