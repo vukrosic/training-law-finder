@@ -2,6 +2,7 @@
   "name": "bigram-ve-3layers",
   "github": "vukrosic",
   "date": "2026-11-28",
+  "version": 1,
   "val_bpb": 1.8273,
   "flops": 99978200000000.0,
   "budget": 1e14,

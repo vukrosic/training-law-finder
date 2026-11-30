@@ -1,0 +1,19 @@
+{
+  "name": "baseline",
+  "github": "vukrosic",
+  "date": "2026-11-27",
+  "version": 1,
+  "val_score": 20.0,
+  "val_score_se": 0.9,
+  "val_score_text": "20.0 ± 0.9",
+  "val_mse": 0.007105,
+  "flops": 99959000000000.0,
+  "budget": 1e14,
+  "counter": "all-ops-v1",
+  "full_count": 99957400000000.0,
+  "device": "mps (MacBook Pro M4, 16 GB)",
+  "train_seconds": 112.7,
+  "params": 350691,
+  "steps": 2288,
+  "rollouts": 36608
+}

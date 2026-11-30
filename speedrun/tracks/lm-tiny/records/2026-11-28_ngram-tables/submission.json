@@ -2,6 +2,7 @@
   "name": "ngram-tables",
   "github": "vukrosic",
   "date": "2026-11-28",
+  "version": 1,
   "val_bpb": 1.7682,
   "flops": 99944100000000.0,
   "budget": 1e14,

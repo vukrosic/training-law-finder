@@ -1,0 +1,39 @@
+{
+  "name": "world-model-tiny",
+  "version": 1,
+  "model": "action-conditioned frame predictor (world model)",
+  "data": "env.py: balls bouncing in a 32 x 32 box plus a square moved by actions, generated locally from seeds",
+  "metric": "val_score",
+  "lower_is_better": true,
+  "decimals": 1,
+  "eval_items": 512,
+  "constraint": "flops",
+  "budget": 1e14,
+  "counter": "all-ops-v1",
+  "fields": ["val_score_se", "val_mse", "version", "params", "train_seconds"],
+  "hardware": "MacBook (M4, mps), or any machine: the count is taken where you train and differs by under 1% between machines",
+  "baseline": 20.0,
+  "fair_play": {
+    "rules": [
+      "Every op counts, with the lm-tiny counter (common/flops.py, all-ops-v1).",
+      "Count on a real device: the full count (--record) runs every step on the machine that trains.",
+      "Training rollouts come only from env.generate with seeds other than eval.VAL_SEED.",
+      "Evaluation: the model gets 4 frames and the actions, never a frame it must predict.",
+      "No outside weights or data."
+    ],
+    "forbidden_in_train_py": {
+      "torch\\.compile": "torch.compile hides ops from the counter",
+      "\\btriton\\b|load_inline|cpp_extension|torch\\.library": "custom kernels hide ops from the counter",
+      "is_meta|device\\.type\\s*==\\s*[\"']meta|_python_dispatch|dispatch_mode|FlopCounterMode": "code must not check whether it is being counted",
+      "from_pretrained|torch\\.hub|huggingface_hub|hf_hub|snapshot_download": "no outside weights or data",
+      "\\bimport (requests|urllib|socket|http)\\b|\\bfrom (requests|urllib|socket|http)\\b": "no network calls"
+    },
+    "required_in_train_py": {
+      "flops\\.fast_count": "count FLOPs with common/flops.py",
+      "flops\\.Meter": "support the full count (--record)",
+      "ev\\.score": "score with eval.py"
+    },
+    "log_must_match": ["val_score", "flops"],
+    "full_count_tolerance": 0.01
+  }
+}

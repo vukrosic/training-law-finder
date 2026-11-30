@@ -27,6 +27,7 @@ drafts/*/*.log
 drafts/*/*.out
 /speedrun/tracks/*/data/
 /speedrun/tracks/*/out/
+/speedrun/tracks/*/per_item.json
 !prereg/*.jsonl
 
 # small-to-big data goes to HF
