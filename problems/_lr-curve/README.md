@@ -14,15 +14,20 @@ The rule is at least 30 sweeps with 5+ learning rates each.
 
 | source | sweeps with 5+ learning rates | widths | layers | steps |
 |---|---|---|---|---|
-| final-loss runs (Hugging Face table, 2026-11-26) | 9 | 64 | 3 | 1024 |
+| final-loss runs (Hugging Face table, 2026-11-26) | 9 (13 in the 2026-11-27 table, see below) | 64 | 3 | 1024 |
 | + grid 2 so far (96 of 160 runs, 12 complete sweeps) | 21 | 64, 128, 256, 512 | 2, 3, 4, 8, 12 | 1024 |
 | + grid 2 complete (8 more sweeps: 64x2, 64x4, 128x2, 512x12, 1024x2/4/8/12) | 29 expected | 64-1024 | 2-12 | 1024 |
-| with 4+ learning rates instead (final-loss runs only) | 73 | 64, 128 | 3, 6 | 512-4096 |
+| with 4+ learning rates instead (final-loss runs only) | 73 (77 in the 2026-11-27 table) | 64, 128 | 3, 6 | 512-4096 |
 
 Grid 2 is `grids/lr-width-depth` on the local new-setups branch (tags `tlfg2_w{width}_L{layers}_p{lr}`, 8 rates from
 0.002 to 0.0226, cosine, decay 0.5, 1024 steps, batch 64, seq 64). Its rows pass `select()` unchanged (protocol `lf`).
 Steps is fixed at 1024 in every sweep with 5+ rates, so steps cannot be held out yet; only width and depth
 (3+ values each) can. With 4+ rates, steps has 4 values (512-4096) but width and depth have 2 each.
+
+Recount on 2026-12-01 with `build.py --dry` on the 2026-11-27 run table: 112 runs in 13 sweeps with 5+ rates
+(widths 32: 1, 64: 9, 96: 3; all 3 layers and 1024 steps; batch 16-64, seq 64-1024), and 385 runs in 77 sweeps
+with 4+ rates (widths 32-128, layers 3 and 6, steps 512-4096). The grid 2 rows above were counted on top of the
+9-sweep table, so the preview scores below are on that older set.
 
 ## Build
 
