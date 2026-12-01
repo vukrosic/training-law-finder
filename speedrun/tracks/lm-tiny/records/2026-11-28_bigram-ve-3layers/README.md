@@ -1,5 +1,8 @@
 # Bigram hash table + value embeddings + 3 layers: 1.8273 bpb
 
+Status (review of 2026-12-01): a candidate that was never rerun by a maintainer, so it never went on the
+leaderboard. [ngram-tables](../2026-11-28_ngram-tables/) (1.7682) has beaten it since. See [REVIEW.md](../../REVIEW.md).
+
 1.8273 bpb at 9.998e13 FLOPs, 0.105 below the baseline's 1.9319.
 
 What changed against the [baseline](../2026-11-27_baseline/):

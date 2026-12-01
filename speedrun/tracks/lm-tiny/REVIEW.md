@@ -1,0 +1,49 @@
+# lm-tiny record review, 2026-12-01
+
+Fairness review of the 3 record folders against the rules in [README.md](README.md) and
+[speedrun/README.md](../../README.md). No score was changed; changing a score needs a rerun.
+
+## Checks that hold for all 3
+
+- **Scorer and counter unchanged.** `eval.py` and `train.py` (the baseline) have not changed since commit 16255d8,
+  which added the baseline record. `common/flops.py` changed once after that (4aee495, 2026-12-01): it moved the
+  lm-tiny input setup into `fast_count_inputs`, so the count is the same. Today's fast counts give each record's
+  FLOPs exactly: 2.42381e11 x 412 = 9.9861e13, 1.87929e11 x 532 = 9.9978e13, 8.04703e10 x 1242 = 9.9944e13.
+- **`check_submission.py`:** the plain check and `--count` pass for each record. `--count` (3 real cpu steps
+  against the fast count) gives -0.10%, -0.10% and -0.19%, all under the 1% tolerance. No non-standard ops.
+- **Artifact:** each train.py writes the lzma artifact under `--record`, loads the weights back from it and scores
+  that model. Sizes 7,896,828, 12,053,604 and 12,211,900 bytes, all under 16,000,000.
+- **Evaluation:** `ev.total_nats` is called once on the whole validation stream, under `torch.no_grad`, with no
+  optimizer step after training.
+- **No validation text in training:** the train.py files read validation data only after training, to score.
+  `sp1024.model` is trained on the first 15,000 training documents (`prepare_data.py`). Training text reaches the
+  model only through `Batches`, inside the counted steps; the hashed tables learn inside those steps.
+- **Minimum gain:** each record beats the record before it by more than 0.005. The paired 2-SE rule does not apply
+  yet: lm-tiny has no `eval_items` in `track.json` and no `per_item.json` (speedrun/README.md says it comes later).
+
+## Per record
+
+| record | bpb | verdict |
+|---|---|---|
+| 2026-11-27_baseline | 1.9319 | fair; train.py equals the track's default train.py |
+| 2026-11-28_bigram-ve-3layers | 1.8273 | candidate, not verified; superseded by ngram-tables, so not on the leaderboard |
+| 2026-11-28_ngram-tables | 1.7682 | fair by the code and log; trained on cpu (float32), never rerun on mps |
+
+**bigram-ve-3layers.** Committed as a "record candidate" (90434ea, 2026-11-28 00:04 SGT). Its train.py equals
+the `search/search.py` that made the run (a70420b), with the run's flags as defaults. It was never added to the
+leaderboard because a maintainer rerun is required first, and its `train.log` holds only the result line (the
+run's stdout was not kept). That rerun never happened. ngram-tables (1.7682) now beats it by 0.059, and the board
+lists only the baseline and the current record (bigram-narrow was removed when it was beaten), so it stays off the
+board. Its README and the track README now say this. One harmless bug: `args.device or "cuda" if ... else ...`
+ignores `--device` when there is no cuda; the record run used mps, the default anyway.
+
+**ngram-tables.** The settings are module defaults that env vars can override; the log was made with them passed as
+env vars, and today's `--count` with the defaults gives the logged step count. The `--record` loop lowers the
+table bits until the artifact fits (4 bits: 16,624,532 bytes; 3 bits: 12,211,900); it uses only the file size. The
+run was on 4 cpu cores in float32. On mps the same script trains in bf16, so an mps rerun may differ slightly.
+
+## Runs as committed
+
+`check_submission.py --count` imports each record's train.py from its folder, builds the model and runs 3 real
+training steps: all 3 work as committed. A short run of each script's whole `main()` (data, training, scoring)
+waits until the Mac is free of other training jobs; its result goes here.
