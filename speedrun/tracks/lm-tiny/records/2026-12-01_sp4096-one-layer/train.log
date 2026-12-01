@@ -1,0 +1,16 @@
+device mps, params 76,788,064 (76,394,848 without the embedding), budget 1e+14 FLOPs
+FLOPs per step 1.224e+11 (fast count, 0.14s), steps 817, tokens 26,771,456; total 9.998e+13, 6ND 1.227e+16, 6ND + attention 1.229e+16
+standard ops, fast count is exact
+step 0/817 loss 8.3178 flops 1.224e+11 time 1s
+step 100/817 loss 4.4975 flops 1.236e+13 time 43s
+step 200/817 loss 4.1965 flops 2.46e+13 time 84s
+step 300/817 loss 4.0860 flops 3.683e+13 time 124s
+step 400/817 loss 4.0497 flops 4.907e+13 time 165s
+step 500/817 loss 4.0203 flops 6.131e+13 time 206s
+step 600/817 loss 3.9626 flops 7.355e+13 time 249s
+step 700/817 loss 3.7668 flops 8.578e+13 time 290s
+step 800/817 loss 3.7272 flops 9.802e+13 time 331s
+step 816/817 loss 3.7713 flops 9.998e+13 time 337s
+full count 1.002e+14 (+0.23% vs fast) {"total": 100204281636786, "steps": 817, "step_kinds": 2, "per_step": [122648871826, 122802226770], "top_ops": {"linear_backward": 53950694817792, "linear": 26975347408896, "bmm": 15790447263744, "mm": 848119726080, "add_": 502448995050, "embedding_dense_backward": 498591596544, "_to_copy": 352044646400, "mul": 157533299472, "_log_softmax": 109655883776, "nll_loss_forward": 109655883776, "nll_loss_backward": 109655883776, "_log_softmax_backward_data": 109655883776}, "unknown_heavy": {}, "nonstandard": {}}
+artifact out/model.xz: 15,471,768 bytes (limit 16,000,000)
+result {"val_bpb": 1.5946, "flops": 99977400000000.0, "budget": 100000000000000.0, "counter": "all-ops-v1", "steps": 817, "tokens": 26771456, "params": 76788064, "device": "mps", "train_seconds": 337.4, "full_count": 100204000000000.0, "qbits": 3, "prune": 0.4, "lowq": 0.3, "artifact_bytes": 15471768, "eval_seconds": 3.1, "val_docs": 1000, "val_tokens": 1353603, "val_bytes": 4654540, "nonstandard_ops": []}

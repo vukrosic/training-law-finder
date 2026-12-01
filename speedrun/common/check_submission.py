@@ -194,7 +194,8 @@ def artifact_check(record, path):
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     model.to(device).float().eval()
     docs = ev.val_docs()
-    val = np.fromfile(os.path.join(ev.DATA, "val.bin"), dtype=np.uint16)
+    tok_dir = getattr(mod, "TOK_DIR", None) or ev.DATA  # a record with its own tokenizer keeps its tokens there
+    val = np.fromfile(os.path.join(tok_dir, "val.bin"), dtype=np.uint16)
     got = ev.bpb(ev.total_nats(model, val, mod.SEQ_LEN, device), ev.val_bytes(docs))
     want = json.load(open(os.path.join(record, "submission.json")))[rules["metric"]]
     print(f"artifact {size:,} bytes, {rules['metric']} from the file {got:.4f}, submitted {want}")

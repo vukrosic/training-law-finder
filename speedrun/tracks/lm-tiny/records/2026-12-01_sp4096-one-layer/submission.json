@@ -1,0 +1,18 @@
+{
+  "name": "sp4096-one-layer",
+  "github": "vukrosic",
+  "date": "2026-12-01",
+  "version": 1,
+  "val_bpb": 1.5946,
+  "flops": 99977400000000.0,
+  "budget": 1e14,
+  "counter": "all-ops-v1",
+  "full_count": 100204000000000.0,
+  "artifact_bytes": 15471768,
+  "device": "mps (MacBook M4, bf16 autocast)",
+  "train_seconds": 337.4,
+  "tokenizer": "sp4096 (search/make_vocab.py, SentencePiece BPE trained on training text only)",
+  "params": 76788064,
+  "steps": 817,
+  "tokens": 26771456
+}
