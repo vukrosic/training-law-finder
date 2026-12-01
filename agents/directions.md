@@ -114,6 +114,6 @@ final-loss instead.
 | Problem | What it lacks |
 |---|---|
 | Speedrun lm-tiny ([speedrun/](../speedrun/)) | It is a training competition, not formula discovery: every entry needs training runs (about 5 minutes each on an M4 MacBook), and there are no frozen runs to fit a formula on. Fits the 3-day version. |
-| Speedrun world-model-tiny, rl-tiny | Not merged yet, and also training competitions. |
+| Speedrun world-model-tiny, rl-tiny ([speedrun/](../speedrun/)) | Training competitions like lm-tiny: every entry needs training runs, and there are no frozen runs to fit a formula on. |
 | Post-training | No problem folder, no frozen runs and no scorer in the repo yet. |
 | The 60 topics in IDEAS.md | No problem folder: they need frozen runs, a target and a scorer first. |
