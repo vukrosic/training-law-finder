@@ -1,0 +1,38 @@
+{
+ "lr-width-depth": {
+  "question": "how does final loss (and facts kept) change with the learning rate, and does the curve move with width and depth?",
+  "measures": "val_loss and kept against peak learning rate for each (width, depth); where the bottom of the curve sits and how wide it is",
+  "runs": 160,
+  "a4000_card_hours": 10.7,
+  "mac_runs": 24,
+  "mac_cpu_hours": 3.4,
+  "a4000_hours_without_mac_part": 10.4
+ },
+ "window-lr": {
+  "question": "how does the share of facts kept depend on the learning rate while the facts are shown, separately from the learning-rate sum after them?",
+  "measures": "kept curve against window rate at fixed after-window rate and sum (and the reverse), per width",
+  "runs": 128,
+  "a4000_card_hours": 3.4,
+  "mac_runs": 48,
+  "mac_cpu_hours": 9.4,
+  "a4000_hours_without_mac_part": 2.9
+ },
+ "repeats-width-depth": {
+  "question": "how does the loss on a fact seen k times change with width and depth, at a fixed number of facts?",
+  "measures": "bits on facts against k for each (width, depth, number of facts); the k where a fact flips from unknown to known",
+  "runs": 54,
+  "a4000_card_hours": 9.2,
+  "mac_runs": 0,
+  "mac_cpu_hours": 0.0,
+  "a4000_hours_without_mac_part": 9.2
+ },
+ "forgetting-over-time": {
+  "question": "how does the share of facts kept fall with time after the window, across widths and learning rates the frozen runs miss?",
+  "measures": "kept against steps after the window (17 readings per run) per width and peak; whether one clock fits all widths",
+  "runs": 64,
+  "a4000_card_hours": 3.9,
+  "mac_runs": 30,
+  "mac_cpu_hours": 2.8,
+  "a4000_hours_without_mac_part": 3.6
+ }
+}

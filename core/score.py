@@ -4,6 +4,7 @@
     python3 core/score.py forgetting my_formula.py --name "my idea" --author yourname --record
     python3 core/score.py forgetting my_formula.py --family llm   # one model family only (default: all combined)
     python3 core/score.py forgetting my_formula.py --measured     # may read measured columns; listed separately
+    python3 core/score.py forgetting my_formula.py --slice window # held-out error on one slice only (fast check of a slice fix)
 
 A formula file defines three things:
 
@@ -86,9 +87,18 @@ def main():
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--family", default=None, help="score on one model family (file in problems/<problem>/data/); default all")
     ap.add_argument("--measured", action="store_true", help="let the formula read measured columns (separate leaderboard table)")
+    ap.add_argument("--slice", default=None, metavar="COLUMN",
+                    help="only print the held-out error on one slice column (as in the DIRECTION.md slice map, e.g. window); no score 1, no --record")
     a = ap.parse_args()
     problem = load_problem(a.problem)
     formula = load_module(a.formula, "formula")
+    if a.slice:
+        sys.path.insert(0, ROOT)
+        from tools.novelty_check import held_out
+        mean, per = held_out(problem, formula, problem.rows(a.family), a.slice)
+        print(f"slice     {a.slice}  {mean:.4f}  (mean held-out RMSE over its groups, same rule as tools/novelty_check.py)")
+        print("per group " + "  ".join(f"{g}:{v:.4f}" for g, v in per.items()))
+        return
     res = score(problem, formula, problem.rows(a.family), a.measured)
     k = getattr(formula, "CONSTANTS", None)
     print(f"problem   {a.problem}  family={a.family or 'all'}{'  measured columns on' if a.measured else ''}  ({res['n_rows']} rows, {res['n_groups']} groups by {problem.GROUP_BY})")

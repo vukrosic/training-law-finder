@@ -47,9 +47,10 @@ Problem name for every tool: `forgetting-curve`. Formula to beat: `formulas/cloc
 ```bash
 nice -n 10 python3 core/score.py forgetting-curve problems/forgetting-curve/formulas/clock_zb.py     # one score run: about 24 s on a laptop (M-series, 2026-11-27)
 nice -n 10 python3 core/score.py forgetting-curve work/<slug>/formulas/c01.py               # your candidate
+nice -n 10 python3 core/score.py forgetting-curve work/<slug>/formulas/c01.py --slice window  # one slice of the map below, one fold: a few seconds
 ```
 
-When you add a constant to a copied formula, extend the start vector in its `fit()` too.
+`tools/novelty_check.py` takes several minutes on this problem; the slice map in [DIRECTION.md](DIRECTION.md) was made with it on 2026-11-27, so use that map during the search, check a slice fix with `--slice <column>`, and run novelty_check once, on the final formula. When you add a constant to a copied formula, extend the start vector in its `fit()` too.
 
 Value ranges of the per-reading columns: `S_now` 0.012-21.2 (median 0.94), `t_now` 10-9,011 steps (median 211),
 `lr_now` 0-0.019, `S_end` 0.063-21.2 (median 1.95); `fwlo`/`fwhi` are 0.2/0.45 (window A, 1,167 runs) or 0.45/0.7 (window B, 116 runs).
@@ -65,9 +66,10 @@ Value ranges of the per-reading columns: `S_now` 0.012-21.2 (median 0.94), `t_no
 | [mean](formulas/mean.py) | 1 | 0.2077 | constant |
 
 Floor 0.0043. Gap from clock_zb to the floor: 0.057 (14 times the floor). Full table: [LEADERBOARD.md](LEADERBOARD.md).
+Open tasks and the slice map: [DIRECTION.md](DIRECTION.md).
 
 ## Published work to beat
 
-The baseline is Chang et al. (2024), arXiv:2406.11813: knowledge fades
+See [known/README.md](known/README.md). The baseline is Chang et al. (2024), arXiv:2406.11813: knowledge fades
 as a power law in steps since it was seen. Here the step count alone scores 0.1588; the learning-rate sum as
 the clock scores 0.1297 with the same two constants.

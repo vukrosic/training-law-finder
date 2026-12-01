@@ -1,0 +1,9 @@
+{
+ "question": "how does final loss (and facts kept) change with the learning rate, and does the curve move with width and depth?",
+ "measures": "val_loss and kept against peak learning rate for each (width, depth); where the bottom of the curve sits and how wide it is",
+ "runs": 160,
+ "a4000_card_hours": 10.7,
+ "mac_runs": 24,
+ "mac_cpu_hours": 3.4,
+ "a4000_hours_without_mac_part": 10.4
+}

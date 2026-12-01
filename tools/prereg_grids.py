@@ -1,6 +1,6 @@
 """Pre-registered predictions for tlf grids 1-3, written before their results exist (2026-11-27).
 
-    python3 tools/prereg_grids.py --results <run table .jsonl> --grids <tlf-setups grids folder>
+    python3 tools/prereg_grids.py --results <run table .jsonl> --grids grids
 
 The run table is read for two things only: which grid tags already have a result (they are skipped),
 and the older grid-3-testbed runs used to fit C28. No grid result is read by any fit.

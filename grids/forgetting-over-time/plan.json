@@ -1,0 +1,9 @@
+{
+ "question": "how does the share of facts kept fall with time after the window, across widths and learning rates the frozen runs miss?",
+ "measures": "kept against steps after the window (17 readings per run) per width and peak; whether one clock fits all widths",
+ "runs": 64,
+ "a4000_card_hours": 3.9,
+ "mac_runs": 30,
+ "mac_cpu_hours": 2.8,
+ "a4000_hours_without_mac_part": 3.6
+}

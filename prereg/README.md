@@ -11,7 +11,7 @@ constant was frozen before any grid result was read. Grid 4 (forgetting over tim
   tags without a result and to fit C28 on older runs. It trains nothing.
 
 ```
-python3 tools/prereg_grids.py --results <run table .jsonl> --grids <tlf-setups grids folder>
+python3 tools/prereg_grids.py --results <run table .jsonl> --grids grids
 ```
 
 ## What was pending

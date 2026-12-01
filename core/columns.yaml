@@ -85,3 +85,15 @@ cv_step:       {kind: setting, unit: steps, meaning: "steps taken at this loss-c
 cv_lr:         {kind: setting, unit: ratio, meaning: "lr multiplier at the last step before this loss-curve reading"}
 cv_area:       {kind: setting, unit: steps, meaning: "sum of the lr multiplier over the steps taken (peak * cv_area = lr area so far)"}
 cv_loss:       {kind: target, unit: nats per token, meaning: "val loss at this loss-curve reading (target of loss-curve)"}
+
+# fact-memorization: facts shown through all of training, one row per repeat count
+opt:       {kind: setting, unit: name, meaning: "optimizer of the block matrices: muon or adam"}
+vocab:     {kind: setting, unit: count, meaning: "tokenizer vocabulary size"}
+n_facts:   {kind: setting, unit: count, meaning: "number of made-up facts mixed into the training text"}
+k_max:     {kind: setting, unit: count, meaning: "largest repeat count of a fact (repeat counts run 1, 2, 4, ... k_max)"}
+k_rep:     {kind: setting, unit: count, meaning: "how many times the facts in this row were shown during training"}
+bits_by_k: {kind: target, unit: "bits per repeat count", meaning: "loss in bits on fact answers at the end, for each repeat count"}
+fact_bits: {kind: target, unit: bits, meaning: "mean loss in bits on the answers of the facts shown k_rep times (target of fact-memorization)"}
+
+# repeat-retention
+gain_bits: {kind: target, unit: bits, meaning: "loss in bits on facts seen once minus loss on facts seen k_rep times, at the end of training (target of repeat-retention)"}
