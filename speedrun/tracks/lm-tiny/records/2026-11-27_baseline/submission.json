@@ -2,6 +2,7 @@
   "name": "baseline",
   "github": "vukrosic",
   "date": "2026-11-27",
+  "version": 1,
   "val_bpb": 1.9319,
   "flops": 99860900000000.0,
   "budget": 1e14,

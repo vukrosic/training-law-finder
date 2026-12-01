@@ -33,7 +33,8 @@ Base models before any training (CPU fp32, measured 2026-11-27; `eval.py` measur
 5. **Free:** algorithm (GRPO, PPO, filtering, curricula), group size, learning rate, KL weight, adapters or full
    weights, precision, prompts per step.
 6. **New record.** It must beat the current record by more than 2 standard errors of the paired difference over
-   the 320 problems (`per_item.json` holds one right/wrong per problem).
+   the 320 problems (`per_item.json` holds one right/wrong per problem), as in "Records" of
+   [speedrun/README.md](../../README.md).
 
 ## Data and run
 

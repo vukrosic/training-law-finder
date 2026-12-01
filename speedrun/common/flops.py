@@ -250,7 +250,17 @@ def code_key(module, skip=("LR", "COOLDOWN", "BUDGET")):
 
 def fast_count(build, train_step, batch_shape, key=None, cache=None):
     """FLOPs of one training step counted on the meta device, and the report. With key and cache (a json path),
-    the result is stored and reused: a second run with the same code and shapes costs nothing."""
+    the result is stored and reused: a second run with the same code and shapes costs nothing.
+    train_step(model, optimizers, x, y, dtype) with x and y token ids of shape batch_shape (lm-tiny)."""
+    def inputs():
+        x = torch.zeros(batch_shape, dtype=torch.long)
+        return x, x, torch.float32
+    return fast_count_inputs(build, train_step, inputs, key, cache)
+
+
+def fast_count_inputs(build, train_step, make_inputs, key=None, cache=None):
+    """fast_count for any inputs (frames, actions, observations): make_inputs() -> tuple of arguments, made on
+    meta, and train_step(model, optimizers, *inputs). Same counter, same cache."""
     store = {}
     if key and cache and os.path.exists(cache):
         try:
@@ -261,9 +271,9 @@ def fast_count(build, train_step, batch_shape, key=None, cache=None):
             return store[key]["flops"], store[key]["report"]
     with torch.device("meta"):
         model, opts = build()
-        x = torch.zeros(batch_shape, dtype=torch.long)
+        inputs = make_inputs()
     meter = Meter()
-    n = meter.count(lambda: train_step(model, opts, x, x, torch.float32))
+    n = meter.count(lambda: train_step(model, opts, *inputs))
     rep = meter.report()
     if key and cache:
         store[key] = dict(flops=n, report=rep)

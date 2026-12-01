@@ -128,8 +128,8 @@ python3 ../../common/check_submission.py --artifact out/model.xz records/<date>_
 Open a pull request that adds one folder, `records/<date>_<name>/`, with:
 
 1. `README.md`: what you changed and why, in a few lines.
-2. `submission.json`: `name`, `github`, `date`, `val_bpb`, `flops`, `counter` (`all-ops-v1`), `artifact_bytes`,
-   `device`, `train_seconds`, `tokenizer`, `params`.
+2. `submission.json`: `name`, `github`, `date`, `version` (1), `val_bpb`, `flops`, `counter` (`all-ops-v1`),
+   `artifact_bytes`, `device`, `train_seconds`, `tokenizer`, `params`.
 3. `train.log`: the log of `train.py --record`, trimmed to under 50 KB.
 4. `train.py`: the exact script. It must run with `python3 records/<date>_<name>/train.py` from this folder.
    If it needs other packages, add `requirements.txt`.

@@ -1,0 +1,12 @@
+device mps, params 350,691, budget 1e+14 FLOPs
+FLOPs per step 4.369e+10 (fast count, 0.04s), steps 2288, rollouts 36,608, frames predicted 439,296
+top ops {"convolution_backward": 28613541888, "convolution": 14986248192, "add": 24207360, "silu": 22806528, "silu_backward": 22806528, "mul": 4718592, "native_group_norm": 3158016, "native_group_norm_backward": 3146240, "sum": 3145728, "zeros_like": 701382, "mse_loss": 589824, "mse_loss_backward": 589824}
+standard ops, fast count is exact
+step 0/2288 loss 0.010265 flops 4.369e+10 time 1s
+step 500/2288 loss 0.001132 flops 2.189e+13 time 25s
+step 1000/2288 loss 0.000512 flops 4.373e+13 time 49s
+step 1500/2288 loss 0.000418 flops 6.558e+13 time 73s
+step 2000/2288 loss 0.000340 flops 8.742e+13 time 99s
+step 2287/2288 loss 0.000316 flops 9.996e+13 time 113s
+full count 9.996e+13 (-0.00% vs fast) {"total": 99957365289606, "steps": 2288, "step_kinds": 2, "per_step": [43687659348, 43688360730], "top_ops": {"convolution_backward": 65467783839744, "convolution": 34288535863296, "add": 55386439680, "silu": 52181336064, "silu_backward": 52181336064, "mul": 10796138496, "native_group_norm": 7225540608, "native_group_norm_backward": 7198597120, "sum": 7197425664, "mse_loss": 1349517312, "mse_loss_backward": 1349517312, "add_": 802449648}, "unknown_heavy": {}, "nonstandard": {}}
+result {"val_score": 20.0, "val_score_se": 0.9, "val_score_text": "20.0 ± 0.9", "val_mse": 0.007105, "version": 1, "flops": 99959000000000.0, "counter": "all-ops-v1", "full_count": 99957400000000.0, "budget": 100000000000000.0, "steps": 2288, "rollouts": 36608, "params": 350691, "device": "mps", "train_seconds": 112.7, "eval_seconds": 1.2, "mps_driver_mb": 1159}
