@@ -45,5 +45,14 @@ run was on 4 cpu cores in float32. On mps the same script trains in bf16, so an 
 ## Runs as committed
 
 `check_submission.py --count` imports each record's train.py from its folder, builds the model and runs 3 real
-training steps: all 3 work as committed. A short run of each script's whole `main()` (data, training, scoring)
-waits until the Mac is free of other training jobs; its result goes here.
+training steps: all 3 work as committed. A short run of each script's whole `main()` (data, training, scoring),
+`python3 records/<record>/train.py --budget 1e12 --val-docs 100` on mps (M4), also works for all 3:
+
+| record | steps | val_bpb (100 docs, 1e12) | train s |
+|---|---|---|---|
+| baseline | 4 | 3.1250 | 1.5 |
+| bigram-ve-3layers | 5 | 2.9918 | 1.5 |
+| ngram-tables | 12 | 2.7367 | 2.6 |
+
+bigram-ve-3layers ran at 0.3 s per step here, so its logged 4.1 s per step most likely came from other jobs on the
+Mac during that run, not from the code.
