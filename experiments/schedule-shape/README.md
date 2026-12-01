@@ -169,8 +169,9 @@ cd ../.. && END=sched python3 core/score.py final-loss experiments/schedule-shap
 
 Setting `HOLD=round NOLOWO=1` scores leave-one-round-out (5 s per formula). Setting `PG=1` prints per-width or per-round scores and `DIAG=1` prints residuals by schedule, round and variant.
 
-The replay plans (`rp_sl`, 45,804 JSON files) live in the zero-to-icml search folder and are not
-published. The run table is on Hugging Face (`vukrosic/training-laws-research`).
+The replay plans (`rp_sl`, 45,804 JSON files) are in the private search folder and are not
+published yet, so `prep.py` cannot be run from this repo alone. Every score above was rerun from them on
+2026-12-01 and matched. The run table is on Hugging Face (`vukrosic/training-laws-research`).
 
 How the λ values were chosen: λ (end-lr EMA) and λ_r (replay EMA) were each picked from 3-4 values
 (0.9, 0.95, 0.97/0.98) on in-sample and held-out scores, so each counts as half a constant.
