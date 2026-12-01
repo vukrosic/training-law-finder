@@ -22,8 +22,8 @@ FLOP budget in place of 10 minutes on 8xH100.
 | 1.7682 | 9.994e13 | 2026-11-28 | [ngram-tables](records/2026-11-28_ngram-tables/) | vukrosic | hashed bigram + trigram tables (131k rows, 3-bit in the artifact), 6 layers of width 128, seq 128 |
 | 1.9319 | 9.986e13 | 2026-11-27 | [baseline](records/2026-11-27_baseline/) | vukrosic | 4 layers, width 192, Muon + Adam, sp1024 tokenizer |
 
-The board lists the baseline and the current record. [bigram-ve-3layers](records/2026-11-28_bigram-ve-3layers/)
-(1.8273) is a candidate that was never rerun, and ngram-tables has beaten it. Review of all records: [REVIEW.md](REVIEW.md).
+[bigram-ve-3layers](records/2026-11-28_bigram-ve-3layers/) (1.8273) is not on the board: it is a candidate that was
+never rerun, and ngram-tables beat it. Review of all records: [REVIEW.md](REVIEW.md).
 
 ## Rules
 

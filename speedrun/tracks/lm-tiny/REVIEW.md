@@ -1,6 +1,6 @@
 # lm-tiny record review, 2026-12-01
 
-Fairness review of the 3 record folders against the rules in [README.md](README.md) and
+Fairness review of the 3 record folders that existed before 2026-12-01 against the rules in [README.md](README.md) and
 [speedrun/README.md](../../README.md). No score was changed; changing a score needs a rerun.
 
 ## Checks that hold for all 3
@@ -32,9 +32,8 @@ Fairness review of the 3 record folders against the rules in [README.md](README.
 **bigram-ve-3layers.** Committed as a "record candidate" (90434ea, 2026-11-28 00:04 SGT). Its train.py equals
 the `search/search.py` that made the run (a70420b), with the run's flags as defaults. It was never added to the
 leaderboard because a maintainer rerun is required first, and its `train.log` holds only the result line (the
-run's stdout was not kept). That rerun never happened. ngram-tables (1.7682) now beats it by 0.059, and the board
-lists only the baseline and the current record (bigram-narrow was removed when it was beaten), so it stays off the
-board. Its README and the track README now say this. One harmless bug: `args.device or "cuda" if ... else ...`
+run's stdout was not kept). That rerun never happened, and ngram-tables (1.7682) beat it by 0.059 before it could go on the board, so it
+stays off. Its README and the track README now say this. One harmless bug: `args.device or "cuda" if ... else ...`
 ignores `--device` when there is no cuda; the record run used mps, the default anyway.
 
 **ngram-tables.** The settings are module defaults that env vars can override; the log was made with them passed as
@@ -56,3 +55,23 @@ training steps: all 3 work as committed. A short run of each script's whole `mai
 
 bigram-ve-3layers ran at 0.3 s per step here, so its logged 4.1 s per step most likely came from other jobs on the
 Mac during that run, not from the code.
+
+## sp4096-one-layer (PR #48), rerun 2026-12-01
+
+Rerun on mps (M4): `python3 search/make_vocab.py --vocab 4096`, then
+`nice -n 10 python3 records/2026-12-01_sp4096-one-layer/train.py --record`.
+
+| | submitted | rerun |
+|---|---|---|
+| val_bpb | 1.5946 | 1.5947 |
+| steps | 817 | 817 |
+| full count vs fast count | +0.23% | +0.23% |
+| artifact bytes | 15,471,768 | 15,431,344 |
+| train s | 337.4 | 371.4 |
+
+- `check_submission.py --artifact` on the rerun's file: val_bpb 1.5947, 0 problems. `--count`: -0.27%.
+- The sp4096 tokenizer is trained on the first 20,000 training docs only (`search/make_vocab.py`), and
+  `eval.check_lossless` passes on the validation stream. The tokenizer file is inside the artifact.
+- The `.model` hash differs from the README's because the file stores the local build path
+  (`trainer_spec.model_prefix`); pieces, scores and token files are identical.
+- Max RSS 1.30 GB. Gain over ngram-tables: 0.174. Merged as dfb253b.
