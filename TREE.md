@@ -148,16 +148,17 @@ made. Literature is not searched yet for these two.
 
 ## World models
 
-No frozen runs and no track on main; `world-model-tiny` is planned in [speedrun/](speedrun/) and would be a
-training competition. Literature is not searched yet.
+No frozen runs. The speedrun track [world-model-tiny](speedrun/tracks/world-model-tiny/) is a training
+competition (best 20.0 on its rollout score); its runs are not collected as a run table. Literature is not
+searched yet.
 
 - **9. How does rollout error relate to horizon and model width?** Not ready: 0 runs.
 - **10. How does next-frame loss relate to model size and frames seen?** Not ready: 0 runs.
 
 ## RL
 
-No frozen runs and no track on main; `rl-tiny` is planned in [speedrun/](speedrun/). Literature is not
-searched yet.
+No frozen runs. The speedrun track [rl-tiny](speedrun/tracks/rl-tiny/) (Snake, 2e6 environment steps, best
+9.1 food) is a training competition; its runs are not collected as a run table. Literature is not searched yet.
 
 - **11. How does final reward relate to learning rate and batch size?** Not ready: 0 runs.
 - **12. How does the reward curve over time relate to network width?** Not ready: 0 runs.
