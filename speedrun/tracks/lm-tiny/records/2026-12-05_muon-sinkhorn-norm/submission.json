@@ -1,0 +1,18 @@
+{
+  "name": "muon-sinkhorn-norm",
+  "github": "vukrosic",
+  "date": "2026-12-05",
+  "version": 1,
+  "val_bpb": 1.8746,
+  "flops": 99883500000000.0,
+  "budget": 1e14,
+  "counter": "all-ops-v1",
+  "full_count": 100079000000000.0,
+  "artifact_bytes": 7892248,
+  "device": "mps (MacBook Pro M4, 16 GB)",
+  "train_seconds": 150.4,
+  "tokenizer": "sp1024 (default)",
+  "params": 2164928,
+  "steps": 412,
+  "tokens": 6750208
+}

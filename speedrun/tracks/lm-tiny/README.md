@@ -35,6 +35,7 @@ Records with only a transformer: no hashed n-gram or bigram tables, no lookup fe
 
 | bpb | FLOPs | train time | date | name | who | what changed |
 |---|---|---|---|---|---|---|
+| 1.8746 | 9.988e13 | 150 s, mps | 2026-12-05 | [muon-sinkhorn-norm](records/2026-12-05_muon-sinkhorn-norm/) | vukrosic | Muon update with rows and columns normalized (3 Sinkhorn rounds), momentum 0.5 |
 | 1.8834 | 9.987e13 | 142 s, mps | 2026-12-04 | [muon-momentum-0.6](records/2026-12-04_muon-momentum-0.6/) | vukrosic | baseline with Muon lr 0.1 and momentum 0.6 (was 0.05, 0.95) |
 | 1.9319 | 9.986e13 | 162 s, mps | 2026-11-27 | [baseline](records/2026-11-27_baseline/) | vukrosic | 4 layers, width 192, Muon + Adam, sp1024 tokenizer |
 
