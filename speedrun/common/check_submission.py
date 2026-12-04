@@ -95,6 +95,13 @@ def check(record):
                 errs.append(f"{where}: submission.json has no '{rules['size_field']}' (run train.py --record)")
             elif size > rules["size_limit"]:
                 errs.append(f"{where}: {rules['size_field']} {size:,} is over the limit {rules['size_limit']:,}")
+        cap = rules.get("time_cap_seconds")
+        if cap and str(sub.get("date", "")) >= rules.get("time_cap_from", ""):
+            secs = sub.get("train_seconds")
+            if not isinstance(secs, (int, float)):
+                errs.append(f"{where}: submission.json has no 'train_seconds' (the track has a {cap} s time cap)")
+            elif secs > cap:
+                errs.append(f"{where}: train_seconds {secs:g} is over the time cap {cap} s")
         if sub.get("version") != rules.get("version"):
             errs.append(f"{where}: scored under track version {sub.get('version')}, the track is {rules.get('version')}")
         if "eval_items" in rules:
