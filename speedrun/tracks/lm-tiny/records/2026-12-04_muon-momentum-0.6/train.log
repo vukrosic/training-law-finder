@@ -1,0 +1,12 @@
+device mps, params 2,164,928 (1,968,320 without the embedding), budget 1e+14 FLOPs
+FLOPs per step 2.424e+11 (fast count, 0.34s), steps 412, tokens 6,750,208; total 9.987e+13, 6ND 7.972e+13, 6ND + attention 9.565e+13
+standard ops, fast count is exact
+step 0/412 loss 6.9315 flops 2.424e+11 time 1s
+step 100/412 loss 3.7119 flops 2.448e+13 time 35s
+step 200/412 loss 3.5930 flops 4.872e+13 time 69s
+step 300/412 loss 3.7055 flops 7.296e+13 time 104s
+step 400/412 loss 3.1001 flops 9.72e+13 time 138s
+step 411/412 loss 3.3270 flops 9.987e+13 time 142s
+full count 1.001e+14 (+0.20% vs fast) {"total": 100063544620900, "steps": 412, "step_kinds": 2, "per_step": [242872679199, 242873470111], "top_ops": {"linear_backward": 53085795778560, "linear": 26542897889280, "bmm": 15925738733568, "mm": 3615951421440, "mul": 288287889856, "_to_copy": 195702030336, "add": 100382358000, "pow": 44288114688, "sum": 44065357824, "clone": 31104958464, "div": 22924635840, "mean": 22032678912}, "unknown_heavy": {}, "nonstandard": {}}
+artifact out/model.xz: 7,898,416 bytes (limit 16,000,000)
+result {"val_bpb": 1.8834, "flops": 99868200000000.0, "budget": 100000000000000.0, "counter": "all-ops-v1", "steps": 412, "tokens": 6750208, "params": 2164928, "device": "mps", "train_seconds": 141.5, "full_count": 100064000000000.0, "artifact_bytes": 7898416, "eval_seconds": 11.5, "val_docs": 1000, "val_tokens": 1881031, "val_bytes": 4654540, "nonstandard_ops": []}

@@ -29,6 +29,15 @@ FLOP budget in place of 10 minutes on 8xH100.
 [bigram-ve-3layers](records/2026-11-28_bigram-ve-3layers/) (1.8273) is not on the board: it is a candidate that was
 never rerun, and ngram-tables beat it. Review of all records: [REVIEW.md](REVIEW.md).
 
+### Plain transformer (no lookup tables)
+
+Records with only a transformer: no hashed n-gram or bigram tables, no lookup features. The rules are the same.
+
+| bpb | FLOPs | train time | date | name | who | what changed |
+|---|---|---|---|---|---|---|
+| 1.8834 | 9.987e13 | 142 s, mps | 2026-12-04 | [muon-momentum-0.6](records/2026-12-04_muon-momentum-0.6/) | vukrosic | baseline with Muon lr 0.1 and momentum 0.6 (was 0.05, 0.95) |
+| 1.9319 | 9.986e13 | 162 s, mps | 2026-11-27 | [baseline](records/2026-11-27_baseline/) | vukrosic | 4 layers, width 192, Muon + Adam, sp1024 tokenizer |
+
 **Time cap added 2026-12-04: 10 minutes of training.** The FLOP count charges a table lookup 1 FLOP per element
 read, so large hashed tables are nearly free in FLOPs but slower on a real machine: sp4096-one-layer, with 75.5M
 of its 76.8M parameters in tables, trains in 337 s against the baseline's 162 s. From now on a record must

@@ -1,0 +1,18 @@
+{
+  "name": "muon-momentum-0.6",
+  "github": "vukrosic",
+  "date": "2026-12-04",
+  "version": 1,
+  "val_bpb": 1.8834,
+  "flops": 99868200000000.0,
+  "budget": 1e14,
+  "counter": "all-ops-v1",
+  "full_count": 100064000000000.0,
+  "artifact_bytes": 7898416,
+  "device": "mps (MacBook Pro M4, 16 GB)",
+  "train_seconds": 141.5,
+  "tokenizer": "sp1024 (default)",
+  "params": 2164928,
+  "steps": 412,
+  "tokens": 6750208
+}
