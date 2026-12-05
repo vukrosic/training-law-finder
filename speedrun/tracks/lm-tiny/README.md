@@ -34,7 +34,7 @@ FLOP budget in place of 10 minutes on 8xH100.
 
 | bpb | FLOPs | train time | date | name | who | what changed |
 |---|---|---|---|---|---|---|
-| 1.8746 | 9.988e13 | 150 s, mps | 2026-12-05 | [muon-sinkhorn-norm](records/2026-12-05_muon-sinkhorn-norm/) | vukrosic | Muon update with rows and columns normalized (3 Sinkhorn rounds), momentum 0.5 |
+| 1.8746 | 9.988e13 | 150 s, mps (rerun pending) | 2026-12-05 | [muon-sinkhorn-norm](records/2026-12-05_muon-sinkhorn-norm/) | vukrosic | Muon update with rows and columns normalized (3 Sinkhorn rounds), momentum 0.5 |
 | 1.8834 | 9.987e13 | 142 s, mps | 2026-12-04 | [muon-momentum-0.6](records/2026-12-04_muon-momentum-0.6/) | vukrosic | baseline with Muon lr 0.1 and momentum 0.6 (was 0.05, 0.95) |
 | 1.9319 | 9.986e13 | 162 s, mps | 2026-11-27 | [baseline](records/2026-11-27_baseline/) | vukrosic | 4 layers, width 192, Muon + Adam, sp1024 tokenizer |
 
@@ -51,6 +51,13 @@ track stays at version 1.
 over it on a slower rerun. sp4096-one-layer took 337 s in its own run and 371 s in the maintainer's rerun (+10%).
 The two records on the board took 150 s and 142 s. A record within a few seconds of 163 s in your own run may
 fail the rerun: leave a margin.
+
+**Rerun pending: muon-sinkhorn-norm.** The cap is a flat 163 s of training in the maintainer's rerun on an idle
+MacBook M4, not a ratio to the baseline's time. muon-sinkhorn-norm logged 150.4 s, but timed in turns against the
+baseline on the same Mac it trains in 1.06-1.12x the baseline's time (the Sinkhorn rounds add many small kernels),
+and the Mac ran about 13% faster on 12-04 and 12-05 than on 11-27. It gets one rerun on an idle Mac. If that
+rerun trains longer than 163 s, it comes off the board and muon-momentum-0.6 (1.8834) is the record. Details:
+[TRIED.md](TRIED.md), "Open leads".
 
 ### Earlier records (before the 163 s cap, 2026-12-05)
 

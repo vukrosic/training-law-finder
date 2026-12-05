@@ -78,6 +78,15 @@ Open leads (2026-12-05):
 - Training time: timed in turns against the baseline on the M4 (fresh process per round, fastest of 4 rounds of 20
   steps), muon-momentum-0.6 trains in 0.99-1.00x the baseline's time and muon-sinkhorn-norm in 1.06-1.12x (the
   Sinkhorn rounds add many small kernels per matrix). Identical scripts measure 0.97-1.04x.
+- The cap is a flat 163 s of training in the maintainer's rerun on an idle MacBook M4, not a ratio to the
+  baseline (decided 2026-12-05). The logged times come from different days: the baseline's 162.4 s is from
+  2026-11-27, and muon-momentum-0.6 logged 141.5 s although it trains at the baseline's speed, so the Mac was
+  about 13% faster when the two Muon records ran. muon-sinkhorn-norm logged 150.4 s (12.6 s under); at
+  1.06-1.12x the baseline's 162.4 s it would take 172-182 s, over the cap, on a Mac as slow as on 11-27.
+- muon-sinkhorn-norm stays the record, rerun pending: one rerun on an idle Mac. Over 163 s, it comes off the
+  board and muon-momentum-0.6 (1.8834) is the record.
+- To keep a Sinkhorn record under the cap with a margin, make the normalization cheaper: the Sinkhorn row above
+  has 1 round at -0.0045 and 3 rounds at -0.0066.
 
 ## Earlier records with lookup tables, before the 163 s cap (reference: the search size in [search/NOTES.md](search/NOTES.md))
 
