@@ -7,6 +7,9 @@ better), and the verdict. Records have their own README; raw per-run logs are no
 Keep it lean: one line per idea, at most one sentence of why, no run logs, no plots. Remove a row only when a later
 row replaces it. Add your rows in the same pull request as your record, or alone.
 
+Every run with its exact settings: [experiments/optimizer/runs.tsv](experiments/optimizer/runs.tsv), reproduce
+any row with [experiments/optimizer/optim.py](experiments/optimizer/optim.py).
+
 Verdicts: **kept** (in a record), **better** (helps, not yet in a record), **tie** (within 0.002), **worse**.
 
 ## Plain transformer, optimizer (reference: muon-momentum-0.6, 1e14 FLOPs, first 200 validation docs = 1.8930)
@@ -50,6 +53,24 @@ step-count-sensitive changes at the full budget.
 
 Lesson: at 412 steps, every kind of averaging over past steps hurt or did nothing (momentum schedules, momentum
 after orthogonalizing, Shampoo and NorMuon statistic memory). What helped is shaping the current step's update.
+
+## Plain transformer, round 2 (reference: muon-sinkhorn-norm, 1e14 FLOPs, first 200 validation docs = 1.8864)
+
+| idea | best setting (and the other settings tried) | Δ bpb | verdict | date |
+|---|---|---|---|---|
+| lr of the RMSNorm gains (Adam), down from 0.04 | 0.02 (0.08: +0.017); 0.01 and 0 not run; full validation not run | -0.0094 | better | 2026-12-05 |
+| cap every block-matrix row norm after each step | radius 2.4 (2.0: +0.0005; 2.4 with lr 0.13: -0.0005); trained rows have norm 1.6-2.3 | -0.0011 | tie | 2026-12-05 |
+| keep every block-matrix row on a sphere | radius 2 (radius 0.58: +0.09) | +0.016 | worse | 2026-12-05 |
+| Sinkhorn instead of Newton-Schulz (no orthogonalization) | momentum 0.3 (lr 0.05, 0.1, 0.2; momentum 0.5, 0.9; sign(m) first: +0.12) | +0.094 | worse | 2026-12-05 |
+| Sinkhorn before Newton-Schulz as well | 1 round (3 rounds: +0.005) | +0.004 | worse | 2026-12-05 |
+| Newton-Schulz steps with Sinkhorn | 7 (3: +0.006, 2: +0.061) | +0.0013 | worse | 2026-12-05 |
+| alternate Newton-Schulz and Sinkhorn once more | 1 extra round (costs 15 steps of the budget) | +0.005 | worse | 2026-12-05 |
+| Sinkhorn at half strength (divide by RMS^0.5) | 3 rounds | +0.0003 | tie | 2026-12-05 |
+| update size rule sqrt(rows/cols) or 1 instead of sqrt(max(1, rows/cols)) | ratio at lr 0.1; 1 at lr 0.12: +0.004 | +0.0036 | worse | 2026-12-05 |
+| average of the weights over the cooldown (EMA) | decay 0.9 (0.95: +0.0004) | +0.0002 | tie | 2026-12-05 |
+| lr warmup | 5% of steps | +0.0036 | worse | 2026-12-05 |
+
+Lesson: equal singular values (Newton-Schulz) are needed; equal rows and columns on their own are far worse.
 
 ## With lookup tables (reference: the search size in [search/NOTES.md](search/NOTES.md))
 
