@@ -2,6 +2,11 @@
 
 Competitions with fixed rules. Each one is a track.
 
+**New here?** Pick a track from the table below; [lm-tiny](tracks/lm-tiny/) (train a small language model) has the
+most records. Each track README starts with what to do. Every track works the same way: download its data, run
+the baseline small, change one thing, and open a pull request with one record folder (see [Submit](#submit)).
+Everything runs on a laptop.
+
 A track is one fixed competition: a model type, a dataset, one metric, one constraint and the hardware it is
 meant for. Within a track everything else is free, so scores are comparable.
 
@@ -14,7 +19,7 @@ depend on how fast the machine is.
 
 | track | model | data | metric | constraint | hardware | best |
 |---|---|---|---|---|---|---|
-| [lm-tiny](tracks/lm-tiny/) | language model | FineWeb-Edu | validation bits per byte | 1e14 training FLOPs (every op), 600 s of training on the M4, 16 MB artifact | MacBook (M4, mps) | 1.5946 bpb |
+| [lm-tiny](tracks/lm-tiny/) | language model | FineWeb-Edu | validation bits per byte | 1e14 training FLOPs (every op), 600 s of training on the M4, 16 MB artifact | MacBook (M4, mps) | 1.5946 bpb (plain transformer 1.8746) |
 | [world-model-tiny](tracks/world-model-tiny/) | action-conditioned frame predictor | bouncing balls + a square moved by actions, generated locally | 12-frame rollout score, 0-100 (100 = repeating the last frame) | 1e14 training FLOPs (every op) | MacBook (M4, mps) | 20.0 ± 0.9 |
 | [rl-tiny](tracks/rl-tiny/) | RL agent | Snake, 10 x 10 with random pillars, runs locally | mean food per game on 256 fixed games | 2e6 environment steps | MacBook (M4, mps) | 9.1 ± 0.3 food |
 | [grpo-tiny](tracks/grpo-tiny/) | SmolLM2-135M base + GRPO | arithmetic, 5 levels (numpy) | held-out accuracy, FineWeb-Edu loss rise at most 0.05 | 8e13 RL FLOPs, counted per token | MacBook CPU, about 5 min | 0.44 ± 0.02 |

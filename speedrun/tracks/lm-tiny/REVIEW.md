@@ -75,3 +75,29 @@ Rerun on mps (M4): `python3 search/make_vocab.py --vocab 4096`, then
 - The `.model` hash differs from the README's because the file stores the local build path
   (`trainer_spec.model_prefix`); pieces, scores and token files are identical.
 - Max RSS 1.30 GB. Gain over ngram-tables: 0.174. Merged as dfb253b.
+
+## muon-momentum-0.6 and muon-sinkhorn-norm (plain transformer), review 2026-12-05
+
+Both are on the plain-transformer board. Both were made with `--record` on the maintainer's MacBook M4 (mps), so
+the record run is the maintainer run.
+
+| | muon-momentum-0.6 | muon-sinkhorn-norm |
+|---|---|---|
+| val_bpb (all 1,000 docs, from the artifact) | 1.8834 | 1.8746 |
+| gain over the board's previous best | 0.0485 (baseline) | 0.0088 (muon-momentum-0.6) |
+| full count vs fast count | +0.20% | +0.20% |
+| non-standard ops | none | none |
+| artifact bytes | 7,898,416 | 7,892,248 |
+| train s (cap 600) | 141.5 | 150.4 |
+
+- **Code:** `diff` against the baseline `train.py` shows only optimizer changes: Muon lr 0.05 to 0.1, momentum 0.95
+  to 0.6 (then 0.5), the micro-batch split 32 to 8 (same math, less memory), freeing the optimizer state before
+  evaluation, and (sinkhorn) 5 lines in `Muon.step` that rescale rows and columns of the update. Data loading,
+  model, scoring call and artifact code are the baseline's. No lookup tables, sp1024 tokenizer.
+- **Validation use:** the settings were picked from screens on the first 200 of the 1,000 scored validation
+  documents (all runs in [experiments/optimizer/runs.tsv](experiments/optimizer/runs.tsv)). That tunes the
+  settings slightly to the score. Size of the effect: the best of 130 runs that differ only by noise
+  (0.0005 bpb) beats the mean by about 3 noise units, 0.0016 bpb, under a fifth of the 0.0088 gain. The track
+  README's research tips now say this, so every contributor screens the same way.
+- **Verdict:** fair by the rules. Both scores come from one run each; the run-to-run noise (0.0005) is far below
+  both gains.

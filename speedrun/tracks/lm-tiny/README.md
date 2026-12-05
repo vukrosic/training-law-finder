@@ -1,9 +1,24 @@
 # Track lm-tiny
 
-Train the best language model you can with 1e14 training FLOPs and at most 10 minutes of training on a MacBook M4,
-scored by validation bits per byte on FineWeb-Edu.
+Train the best small language model you can with 1e14 training FLOPs and at most 10 minutes of training on a
+MacBook M4. The score is validation bits per byte (bpb) on FineWeb-Edu: lower is better.
 
-**Start from the current record:** [`records/2026-12-01_sp4096-one-layer/`](records/2026-12-01_sp4096-one-layer/) (1.5946 bpb); its README says how to build its sp4096 tokenizer first. The `train.py` in this folder is the baseline (1.9319).
+## Start here
+
+1. **Set up (about 2 minutes, 150 MB download):** the first four commands under [Run](#run).
+2. **Pick a board.**
+   - **Plain transformer:** a normal transformer; change the optimizer, model shape, schedule or anything else
+     except lookup tables. Start from [muon-sinkhorn-norm](records/2026-12-05_muon-sinkhorn-norm/) (1.8746).
+   - **Open:** anything within the rules, including hashed n-gram tables and your own tokenizer. Start from
+     [sp4096-one-layer](records/2026-12-01_sp4096-one-layer/) (1.5946); its README says how to build its tokenizer.
+3. **Read [TRIED.md](TRIED.md)** so you don't repeat an idea someone already ran.
+4. **Copy the record's folder to `records/<date>_<your-idea>/`, change one thing in its `train.py`, test it small:**
+   `python3 records/<date>_<your-idea>/train.py --budget 3e13 --val-docs 200` takes about 45 s on an M4. Run the
+   unchanged record script with the same flags and compare.
+5. **Run the full record and submit:** the same script with `--record` (3-6 minutes of training plus 30 s of
+   evaluation). If it beats the board's best by 0.005 bpb or more, open a pull request with that folder
+   ([Submit](#submit)). You don't need a Mac: the maintainer reruns every record on the MacBook M4 before it goes
+   on the board.
 
 | model | data | metric | constraint | hardware | baseline |
 |---|---|---|---|---|---|
@@ -31,7 +46,9 @@ never rerun, and ngram-tables beat it. Review of all records: [REVIEW.md](REVIEW
 
 ### Plain transformer (no lookup tables)
 
-Records with only a transformer: no hashed n-gram or bigram tables, no lookup features. The rules are the same.
+Records with only a transformer: one token embedding table, attention and MLP blocks, and the output head. No
+tables indexed by earlier tokens or their hashes (n-gram or bigram tables), no other lookup features. Any
+tokenizer, optimizer and size; the rules are the same.
 
 | bpb | FLOPs | train time | date | name | who | what changed |
 |---|---|---|---|---|---|---|
@@ -48,7 +65,7 @@ trained only on cpu and has not been timed on mps.
 
 ## Rules
 
-1. **Budget.** At most 1e14 training FLOPs, 3-6 minutes on a MacBook (M4, mps). Every op counts, not only
+1. **Budget.** At most 1e14 training FLOPs; the baseline uses them in about 3 minutes on a MacBook (M4, mps). Every op counts, not only
    matrix multiplies. [common/flops.py](../../common/flops.py) (counter `all-ops-v1`) charges each op by its kind:
 
    | op | FLOPs |
@@ -74,8 +91,8 @@ trained only on cpu and has not been timed on mps.
    same way.
 4. **Anything else is free:** model size, architecture, optimizer, sequence length, batch size, precision,
    within the fair-play rules below.
-5. **New record.** It must beat the current best by at least 0.005 bpb. A maintainer reruns it before it goes
-   on the board.
+5. **New record.** It must beat the current best of its board by at least 0.005 bpb. A maintainer reruns it on
+   the MacBook M4 before it goes on the board.
 6. **Time cap.** Training takes at most 600 s on a MacBook M4 (mps), measured as `train_seconds` in the
    maintainer's `--record` rerun with nothing else running. Building the tokenizer and evaluation are not part of
    it. Your own runs may use any machine; only the rerun decides. For records dated 2026-12-04 or later,
@@ -114,7 +131,13 @@ bf16 casts). `train.py` prints `standard ops, fast count is exact`, or names the
   example width 64 and batch 8 at 6e11 FLOPs: 113 steps, about 10 s of training on an M4.
   `search/search.py` is that setup, with each record idea behind one flag (`--ve`, `--bigram-buckets`, `--batch`,
   `--model`, `--vocab`); `search/run_queue.py` runs the ideas in `search/queue.txt` one after another.
-- **Score search runs on part of the validation set:** `--val-docs 100` takes 2 s instead of 33 s.
+- **Score search runs on part of the validation set:** `--val-docs 100` takes 2 s instead of 33 s. These are the
+  first documents of the scored set, so a setting picked from many screens is slightly tuned to the score:
+  confirm the final setting with a full run (all 1,000 documents), and keep a gain only if it is well above the
+  run-to-run noise (0.0005 bpb for the plain baseline).
+- **Log every run so nobody repeats it:** one row per idea in [TRIED.md](TRIED.md); optimizer runs also go in
+  [experiments/optimizer/runs.tsv](experiments/optimizer/runs.tsv) (one line per run, `experiments/optimizer/run.sh`
+  writes it).
 - **Check an idea's cost before training.** The fast count prints FLOPs per step in under a second.
 - **Keep step shapes fixed during a search.** Then the fast count is cached and costs 0 s per run; changing only
   learning rates or initialization does not change the cache key.

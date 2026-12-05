@@ -37,6 +37,12 @@ All but loss-curve are far from their floor; loss-curve has no real runs yet. Th
 
 All runs are small scale. Each problem README has a "Tested range:" line (final-loss: widths 24 to 1024, 512 to 16,384 steps); a paper states the range of its own data.
 
+## Speedrun
+
+Prefer a competition? [speedrun/](speedrun/) has fixed-rule leaderboards that run on a laptop. Start with
+[lm-tiny](speedrun/tracks/lm-tiny/): the best small language model with 1e14 training FLOPs and 10 minutes on a
+MacBook M4, scored in bits per byte on FineWeb-Edu. Best so far 1.5946; with a plain transformer 1.8746.
+
 Papers users wrote with this repo and shared: [GALLERY.md](GALLERY.md).
 
 ## Draft paper

@@ -25,6 +25,14 @@ A maintainer reruns about 2% of the rows (at least one) on another machine. Reru
 
 Follow [When a question gets its own folder](problems/README.md#when-a-question-gets-its-own-folder) and [Add a problem](problems/README.md#add-a-problem). A question that fails the five tests goes in an issue with the `question` label.
 
+## 4. A speedrun record
+
+1. Follow the "Start here" steps of the track's README, for example [speedrun/tracks/lm-tiny/](speedrun/tracks/lm-tiny/README.md#start-here).
+2. `python3 speedrun/common/check_submission.py --count speedrun/tracks/<track>/records/<date>_<name>` passes.
+3. PR: the record folder (`README.md`, `submission.json`, `train.log`, `train.py`), your leaderboard row, and your tried ideas in the track's `TRIED.md` if it has one.
+
+A maintainer reruns the record on the track's machine before it goes on the board. Ideas that did not beat the record are welcome too, as `TRIED.md` rows.
+
 ## Sharing
 
 1. **Where the paper lives:** your own repo (public or private), or `drafts/<slug>/` here ([rules](drafts/README.md)). If it stays in your repo, the PR here adds only the formula, its `scores.jsonl` line, `LEADERBOARD.md` and a link.
