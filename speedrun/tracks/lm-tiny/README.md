@@ -1,34 +1,31 @@
 # Track lm-tiny
 
-Train the best small language model you can with 1e14 training FLOPs and at most 10 minutes of training on a
-MacBook M4. The score is validation bits per byte (bpb) on FineWeb-Edu: lower is better.
+Train the best small language model you can with 1e14 training FLOPs, training no longer than the
+baseline on a MacBook M4 (162.4 s, cap 163 s). The score is validation bits per byte (bpb) on FineWeb-Edu: lower is better.
 
 ## Start here
 
 1. **Set up (about 2 minutes, 150 MB download):** the first four commands under [Run](#run).
-2. **Pick a board.**
-   - **Plain transformer:** a normal transformer; change the optimizer, model shape, schedule or anything else
-     except lookup tables. Start from [muon-sinkhorn-norm](records/2026-12-05_muon-sinkhorn-norm/) (1.8746).
-   - **Open:** anything within the rules, including hashed n-gram tables and your own tokenizer. Start from
-     [sp4096-one-layer](records/2026-12-01_sp4096-one-layer/) (1.5946); its README says how to build its tokenizer.
+2. **Start from the record:** [muon-sinkhorn-norm](records/2026-12-05_muon-sinkhorn-norm/) (1.8746, 150 s of
+   training). Any change is allowed within the rules, as long as training takes no longer than the baseline (cap 163 s).
 3. **Read [TRIED.md](TRIED.md)** so you don't repeat an idea someone already ran.
 4. **Copy the record's folder to `records/<date>_<your-idea>/`, change one thing in its `train.py`, test it small:**
    `python3 records/<date>_<your-idea>/train.py --budget 3e13 --val-docs 200` takes about 45 s on an M4. Run the
    unchanged record script with the same flags and compare.
-5. **Run the full record and submit:** the same script with `--record` (3-6 minutes of training plus 30 s of
-   evaluation). If it beats the board's best by 0.005 bpb or more, open a pull request with that folder
-   ([Submit](#submit)). You don't need a Mac: the maintainer reruns every record on the MacBook M4 before it goes
-   on the board.
+5. **Run the full record and submit:** the same script with `--record` (about 2.5 minutes of training plus 30 s of
+   evaluation; check that the log's `train_seconds` is under 163). If it beats the best by 0.005 bpb or more, open
+   a pull request with that folder ([Submit](#submit)). You don't need a Mac: the maintainer reruns every record on
+   the MacBook M4 before it goes on the board.
 
 | model | data | metric | constraint | hardware | baseline |
 |---|---|---|---|---|---|
-| language model | FineWeb-Edu ([vukrosic/training-law-speedrun](https://huggingface.co/datasets/vukrosic/training-law-speedrun)) | validation bits per byte, lower is better | 1e14 training FLOPs and 600 s of training on a MacBook M4 (mps) | MacBook (M4, mps), or any machine | 1.9319 bpb |
+| language model | FineWeb-Edu ([vukrosic/training-law-speedrun](https://huggingface.co/datasets/vukrosic/training-law-speedrun)) | validation bits per byte, lower is better | 1e14 training FLOPs and no longer than the baseline's training on a MacBook M4 (mps): 162.4 s, cap 163 s | MacBook (M4, mps), or any machine | 1.9319 bpb |
 
 The name says only the model and its size (see [speedrun/](../../)); the dataset, budget, hardware and metric are the ones above.
 The same rules are in `track.json`, which [common/check_submission.py](../../common/check_submission.py) reads. All tracks: [speedrun/](../../).
 
 It is a small nanoGPT-style speedrun that fits on a laptop or one GPU. The budget is FLOPs, so it does not depend
-on how fast the machine is or what else runs on it; the 10-minute cap (rule 6) stops tricks that are cheap in FLOPs
+on how fast the machine is or what else runs on it; the 163 s cap (rule 6) stops methods that are cheap in FLOPs
 but slow on a real machine. The rules follow
 [OpenAI Parameter Golf](https://github.com/openai/parameter-golf): a 16 MB artifact limit as there, and a
 FLOP budget in place of 10 minutes on 8xH100.
@@ -37,35 +34,35 @@ FLOP budget in place of 10 minutes on 8xH100.
 
 | bpb | FLOPs | train time | date | name | who | what changed |
 |---|---|---|---|---|---|---|
-| 1.5946 | 9.998e13 | 337 s (rerun 371 s), mps | 2026-12-01 | [sp4096-one-layer](records/2026-12-01_sp4096-one-layer/) | vukrosic | sp4096 tokenizer, 1 layer of width 96, tables 393k rows (40% pruned), seq 512, 26.8M tokens |
-| 1.7682 | 9.994e13 | 1,972 s, cpu (not timed on mps) | 2026-11-28 | [ngram-tables](records/2026-11-28_ngram-tables/) | vukrosic | hashed bigram + trigram tables (131k rows, 3-bit in the artifact), 6 layers of width 128, seq 128 |
-| 1.9319 | 9.986e13 | 162 s, mps | 2026-11-27 | [baseline](records/2026-11-27_baseline/) | vukrosic | 4 layers, width 192, Muon + Adam, sp1024 tokenizer |
-
-[bigram-ve-3layers](records/2026-11-28_bigram-ve-3layers/) (1.8273) is not on the board: it is a candidate that was
-never rerun, and ngram-tables beat it. Review of all records: [REVIEW.md](REVIEW.md).
-
-### Plain transformer (no lookup tables)
-
-Records with only a transformer: one token embedding table, attention and MLP blocks, and the output head. No
-tables indexed by earlier tokens or their hashes (n-gram or bigram tables), no other lookup features. Any
-tokenizer, optimizer and size; the rules are the same.
-
-| bpb | FLOPs | train time | date | name | who | what changed |
-|---|---|---|---|---|---|---|
 | 1.8746 | 9.988e13 | 150 s, mps | 2026-12-05 | [muon-sinkhorn-norm](records/2026-12-05_muon-sinkhorn-norm/) | vukrosic | Muon update with rows and columns normalized (3 Sinkhorn rounds), momentum 0.5 |
 | 1.8834 | 9.987e13 | 142 s, mps | 2026-12-04 | [muon-momentum-0.6](records/2026-12-04_muon-momentum-0.6/) | vukrosic | baseline with Muon lr 0.1 and momentum 0.6 (was 0.05, 0.95) |
 | 1.9319 | 9.986e13 | 162 s, mps | 2026-11-27 | [baseline](records/2026-11-27_baseline/) | vukrosic | 4 layers, width 192, Muon + Adam, sp1024 tokenizer |
 
-**Time cap added 2026-12-04: 10 minutes of training.** The FLOP count charges a table lookup 1 FLOP per element
-read, so large hashed tables are nearly free in FLOPs but slower on a real machine: sp4096-one-layer, with 75.5M
-of its 76.8M parameters in tables, trains in 337 s against the baseline's 162 s. From now on a record must
-also train in at most 600 s on the maintainer's MacBook M4 (rule 6). The cap changes no score and not the budget,
-so the track stays at version 1 and all records above stay on the board. The baseline and sp4096-one-layer were timed on mps and fit the cap; ngram-tables was
-trained only on cpu and has not been timed on mps.
+Review of all records: [REVIEW.md](REVIEW.md).
+
+**Time cap from 2026-12-05: no longer than the baseline (162.4 s, cap 163 s).** The FLOP count charges a table
+lookup 1 FLOP per element read, so large hashed tables are nearly free in FLOPs but slow on a real machine:
+sp4096-one-layer, with 75.5M of its 76.8M parameters in tables, trains in 337 s, twice the baseline's 162.4 s. The
+first cap (600 s, 2026-12-04) still let such records lead. With the baseline's own time as the cap, a record has
+to beat the baseline at the same FLOPs and in the same time. The cap changes no score and not the budget, so the
+track stays at version 1.
+
+**Risk:** the baseline itself is only 0.6 s under the cap, and a model of the baseline's size and FLOPs may land
+over it on a slower rerun. sp4096-one-layer took 337 s in its own run and 371 s in the maintainer's rerun (+10%).
+The two records on the board took 150 s and 142 s. A record within a few seconds of 163 s in your own run may
+fail the rerun: leave a margin.
+
+### Earlier records (before the 163 s cap, 2026-12-05)
+
+They keep their scores and folders but are not on the board, because they train for longer than 163 s:
+
+- 1.5946, [sp4096-one-layer](records/2026-12-01_sp4096-one-layer/) (2026-12-01): sp4096 tokenizer, 1 layer of width 96, hashed n-gram tables of 393k rows (40% pruned), seq 512; 337 s on mps (rerun 371 s).
+- 1.7682, [ngram-tables](records/2026-11-28_ngram-tables/) (2026-11-28): hashed bigram + trigram tables (131k rows, 3-bit in the artifact), 6 layers of width 128, seq 128; 1,972 s on cpu, not timed on mps.
+- 1.8273, [bigram-ve-3layers](records/2026-11-28_bigram-ve-3layers/) (2026-11-28): a candidate that was never rerun; 2,197 s.
 
 ## Rules
 
-1. **Budget.** At most 1e14 training FLOPs; the baseline uses them in about 3 minutes on a MacBook (M4, mps). Every op counts, not only
+1. **Budget.** At most 1e14 training FLOPs; the baseline uses them in 162 s on a MacBook (M4, mps). Every op counts, not only
    matrix multiplies. [common/flops.py](../../common/flops.py) (counter `all-ops-v1`) charges each op by its kind:
 
    | op | FLOPs |
@@ -91,13 +88,14 @@ trained only on cpu and has not been timed on mps.
    same way.
 4. **Anything else is free:** model size, architecture, optimizer, sequence length, batch size, precision,
    within the fair-play rules below.
-5. **New record.** It must beat the current best of its board by at least 0.005 bpb. A maintainer reruns it on
-   the MacBook M4 before it goes on the board.
-6. **Time cap.** Training takes at most 600 s on a MacBook M4 (mps), measured as `train_seconds` in the
+5. **New record.** It must beat the current best by at least 0.005 bpb. A maintainer reruns it on the MacBook M4
+   before it goes on the board.
+6. **Time cap.** Training takes no longer than the baseline (162.4 s, cap 163 s) on a MacBook M4 (mps), measured as `train_seconds` in the
    maintainer's `--record` rerun with nothing else running. Building the tokenizer and evaluation are not part of
-   it. Your own runs may use any machine; only the rerun decides. For records dated 2026-12-04 or later,
-   [common/check_submission.py](../../common/check_submission.py) fails a `submission.json` whose `train_seconds` is over 600. Example it blocks: a method that fits 1e14 FLOPs
-   by moving its work into lookups that the counter charges little for but that take 30 minutes to train.
+   it. Your own runs may use any machine; only the rerun decides. For records dated 2026-12-04 (the first cap) or later,
+   [common/check_submission.py](../../common/check_submission.py) fails a `submission.json` whose `train_seconds`
+   is over 163. Example it blocks: a method that fits 1e14 FLOPs by moving its work into lookups that the counter
+   charges little for but that take 6 minutes to train.
 
 ## Fair play
 

@@ -76,9 +76,9 @@ Rerun on mps (M4): `python3 search/make_vocab.py --vocab 4096`, then
   (`trainer_spec.model_prefix`); pieces, scores and token files are identical.
 - Max RSS 1.30 GB. Gain over ngram-tables: 0.174. Merged as dfb253b.
 
-## muon-momentum-0.6 and muon-sinkhorn-norm (plain transformer), review 2026-12-05
+## muon-momentum-0.6 and muon-sinkhorn-norm, review 2026-12-05
 
-Both are on the plain-transformer board. Both were made with `--record` on the maintainer's MacBook M4 (mps), so
+Both are on the board (163 s cap). Both were made with `--record` on the maintainer's MacBook M4 (mps), so
 the record run is the maintainer run.
 
 | | muon-momentum-0.6 | muon-sinkhorn-norm |

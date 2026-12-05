@@ -7,7 +7,7 @@
   "lower_is_better": true,
   "constraint": "flops",
   "budget": 1e14,
-  "time_cap_seconds": 600,
+  "time_cap_seconds": 163,
   "time_cap_from": "2026-12-04",
   "time_cap_rule": "train_seconds of the maintainer's --record rerun on a MacBook M4 (mps), nothing else running; tokenizer build and evaluation not included",
   "hardware": "MacBook (M4, mps), or any machine: the count is taken where you train and differs by under 1% between machines",
@@ -23,7 +23,7 @@
       "Training text reaches the model only through counted PyTorch steps; training the tokenizer is the one exception.",
       "Evaluation: one forward pass per validation token, no learning at test time.",
       "No outside weights or data.",
-      "Time cap: at most 600 s of training on the maintainer's MacBook M4 (mps) rerun."
+      "Time cap: training no longer than the baseline (162.4 s, cap 163 s) in the maintainer's MacBook M4 (mps) rerun."
     ],
     "forbidden_in_train_py": {
       "torch\\.compile": "torch.compile hides ops from the counter",

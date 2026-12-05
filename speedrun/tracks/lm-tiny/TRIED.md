@@ -12,7 +12,7 @@ any row with [experiments/optimizer/optim.py](experiments/optimizer/optim.py).
 
 Verdicts: **kept** (in a record), **better** (helps, not yet in a record), **tie** (within 0.002), **worse**.
 
-## Plain transformer, optimizer (reference: muon-momentum-0.6, 1e14 FLOPs, first 200 validation docs = 1.8930)
+## Optimizer (reference: muon-momentum-0.6, 1e14 FLOPs, first 200 validation docs = 1.8930)
 
 Run-to-run noise at this size: 0.0005 (1.8933, 1.8928).
 
@@ -54,7 +54,7 @@ step-count-sensitive changes at the full budget.
 Lesson: at 412 steps, every kind of averaging over past steps hurt or did nothing (momentum schedules, momentum
 after orthogonalizing, Shampoo and NorMuon statistic memory). What helped is shaping the current step's update.
 
-## Plain transformer, round 2 (reference: muon-sinkhorn-norm, 1e14 FLOPs, first 200 validation docs = 1.8864)
+## Optimizer, round 2 (reference: muon-sinkhorn-norm, 1e14 FLOPs, first 200 validation docs = 1.8864)
 
 | idea | best setting (and the other settings tried) | Δ bpb | verdict | date |
 |---|---|---|---|---|
@@ -72,7 +72,7 @@ after orthogonalizing, Shampoo and NorMuon statistic memory). What helped is sha
 
 Lesson: equal singular values (Newton-Schulz) are needed; equal rows and columns on their own are far worse.
 
-## With lookup tables (reference: the search size in [search/NOTES.md](search/NOTES.md))
+## Earlier records with lookup tables, before the 163 s cap (reference: the search size in [search/NOTES.md](search/NOTES.md))
 
 | idea | best setting | Δ bpb | verdict | date |
 |---|---|---|---|---|

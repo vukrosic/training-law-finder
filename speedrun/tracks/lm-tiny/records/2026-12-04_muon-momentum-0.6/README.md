@@ -1,7 +1,7 @@
-# Muon momentum 0.6: 1.8834 bpb (plain transformer)
+# Muon momentum 0.6: 1.8834 bpb
 
-The baseline model and data with two optimizer numbers changed. No lookup tables, no n-gram features, no new
-tokenizer: a plain transformer. Beats the baseline (1.9319) by 0.0485 bpb.
+The baseline model, data and tokenizer with two optimizer numbers changed. 142 s of training, under the 163 s
+cap. Beats the baseline (1.9319) by 0.0485 bpb.
 
 - Model: the baseline. 4 layers, width 192, 3 heads of 64, SwiGLU hidden 512, 2.16M parameters, sp1024 tokenizer.
 - Changed: Muon lr 0.05 to 0.1, Muon momentum 0.95 to 0.6 (Nesterov kept). MICRO 32 to 8 (same math, less memory).

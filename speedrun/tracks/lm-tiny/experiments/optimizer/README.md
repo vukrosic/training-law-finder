@@ -1,4 +1,4 @@
-# Optimizer experiments (plain transformer)
+# Optimizer experiments
 
 - `runs.tsv`: every run, one line each: label, FLOP budget, validation docs (200 = screen, 1000 = all), steps, bpb,
   train seconds, and the env knobs that were set (the rest are defaults). About 75 bytes per run.

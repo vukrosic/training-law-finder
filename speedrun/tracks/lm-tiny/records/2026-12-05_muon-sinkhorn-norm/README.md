@@ -1,7 +1,7 @@
-# Muon with Sinkhorn row and column normalization: 1.8746 bpb (plain transformer)
+# Muon with Sinkhorn row and column normalization: 1.8746 bpb
 
-The previous plain-transformer record (muon-momentum-0.6, 1.8834) with one change to Muon's update and momentum
-0.5. No lookup tables, no n-gram features, no new tokenizer. Beats it by 0.0088 bpb and the baseline (1.9319) by
+The previous record (muon-momentum-0.6, 1.8834) with one change to Muon's update and momentum 0.5; model, data
+and tokenizer are the baseline's. 150 s of training, under the 163 s cap. Beats it by 0.0088 bpb and the baseline (1.9319) by
 0.0573.
 
 - Change: after Newton-Schulz, each block matrix's update gets 3 rounds of "divide every row by its RMS, then
