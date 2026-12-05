@@ -72,6 +72,13 @@ after orthogonalizing, Shampoo and NorMuon statistic memory). What helped is sha
 
 Lesson: equal singular values (Newton-Schulz) are needed; equal rows and columns on their own are far worse.
 
+Open leads (2026-12-05):
+- lr of the RMSNorm gains 0.02 on top of muon-sinkhorn-norm: -0.0094 on 200 docs. Still to run: 0.01 and 0, then
+  a full run on all 1,000 docs (a record needs 1.8696 or lower).
+- Training time: timed in turns against the baseline on the M4 (fresh process per round, fastest of 4 rounds of 20
+  steps), muon-momentum-0.6 trains in 0.99-1.00x the baseline's time and muon-sinkhorn-norm in 1.06-1.12x (the
+  Sinkhorn rounds add many small kernels per matrix). Identical scripts measure 0.97-1.04x.
+
 ## Earlier records with lookup tables, before the 163 s cap (reference: the search size in [search/NOTES.md](search/NOTES.md))
 
 | idea | best setting | Δ bpb | verdict | date |
