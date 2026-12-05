@@ -6,11 +6,14 @@ lower is better.
 
 ## Leaderboard
 
-| bpb | train time | record | who | what changed | date |
+| bpb | record | who | what changed | date | train time (M4) |
 |---|---|---|---|---|---|
-| 1.8746 | 150 s (rerun pending) | [muon-sinkhorn-norm](records/2026-12-05_muon-sinkhorn-norm/) | vukrosic | Muon update with rows and columns normalized (3 Sinkhorn rounds), momentum 0.5 | 2026-12-05 |
-| 1.8834 | 142 s | [muon-momentum-0.6](records/2026-12-04_muon-momentum-0.6/) | vukrosic | Muon lr 0.1 and momentum 0.6 (was 0.05, 0.95) | 2026-12-04 |
-| 1.9319 | 162 s | [baseline](records/2026-11-27_baseline/) | vukrosic | 4 layers, width 192, Muon + Adam, sp1024 tokenizer | 2026-11-27 |
+| 1.8746 | [muon-sinkhorn-norm](records/2026-12-05_muon-sinkhorn-norm/) | vukrosic | Muon update with rows and columns normalized (3 Sinkhorn rounds), momentum 0.5 | 2026-12-05 | 150 s (rerun pending) |
+| 1.8834 | [muon-momentum-0.6](records/2026-12-04_muon-momentum-0.6/) | vukrosic | Muon lr 0.1 and momentum 0.6 (was 0.05, 0.95) | 2026-12-04 | 142 s |
+| 1.9319 | [baseline](records/2026-11-27_baseline/) | vukrosic | 4 layers, width 192, Muon + Adam, sp1024 tokenizer | 2026-11-27 | 162 s |
+
+Every run trains with the same 1e14 FLOPs, so the bpb comparison is fair. Train time is measured on the MacBook
+M4 and only has to stay at 163 s or less; it does not change the ranking.
 
 - **Rerun pending:** muon-sinkhorn-norm gets one rerun on an idle Mac. If it trains longer than 163 s, it comes
   off the board and muon-momentum-0.6 is the record ([TRIED.md](TRIED.md), "Open leads").
