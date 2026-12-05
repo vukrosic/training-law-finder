@@ -72,7 +72,8 @@ peak memory 1.6 GB.
 
 | formula | constants | score 1 | idea |
 |---|---|---|---|
-| [lr_area](formulas/lr_area.py) | 12 | 0.0839 | Chinchilla with the schedule's mean learning rate, plus a width bowl. The formula to beat (★ in [LEADERBOARD.md](LEADERBOARD.md)) |
+| [kaplan_batch_depth](formulas/kaplan_batch_depth.py) | 10 | 0.0633 | Kaplan joint law with a depth term, a batch-size efficiency term and a no-cooldown penalty (omarfathy7, 2026-12-02). The formula to beat (★ in [LEADERBOARD.md](LEADERBOARD.md)) |
+| [lr_area](formulas/lr_area.py) | 12 | 0.0839 | Chinchilla with the schedule's mean learning rate, plus a width bowl |
 | [width_bowl](formulas/width_bowl.py) | 10 | 0.1041 | Chinchilla + a learning-rate bowl whose center and steepness move with model size |
 | [chinchilla_lr](formulas/chinchilla_lr.py) | 8 | 0.1350 | Chinchilla + a bowl in ln(learning rate) + a decay term |
 | [chinchilla](formulas/chinchilla.py) | 5 | 0.1471 | L = E + A/N^a + B/D^b (Hoffmann et al. 2022) |

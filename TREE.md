@@ -96,8 +96,8 @@ Run counts are from the run tables on 2026-11-27 (`runs.jsonl.gz`, 24,725 rows; 
 
 - **Target:** final validation loss. **Knobs:** schedule (constant, cosine, warmup-stable-decay), peak,
   minimum learning rate, the sum or mean of the learning rate, steps, width.
-- **Status: medium.** 1,163 frozen runs, widths 24 to 1024, floor 0.0019, best formula 0.0839 (44 times
-  the floor). Problem folder: [problems/final-loss](problems/final-loss/). 14,242 more runs from a
+- **Status: medium.** 1,163 frozen runs, widths 24 to 1024, floor 0.0019, best formula 0.0633 (kaplan_batch_depth by omarfathy7, 10 constants, 33 times
+  the floor; before it lr_area 0.0839). Problem folder: [problems/final-loss](problems/final-loss/). 14,242 more runs from a
   schedule search are in the run table. It is medium because published schedule formulas already cover
   the main terms. One of them is now scored on our runs (the annealing law, 0.1811, worse than
   Chinchilla, CLAIMS.md C31); the multi-power law is scored on [problems/loss-curve](problems/loss-curve/).
