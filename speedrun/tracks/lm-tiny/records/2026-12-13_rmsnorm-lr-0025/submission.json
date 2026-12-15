@@ -1,0 +1,23 @@
+{
+  "name": "rmsnorm-lr-0025",
+  "github": "rea121169-web",
+  "date": "2026-12-13",
+  "version": 1,
+  "val_bpb": 1.8607,
+  "flops": 99893900000000.0,
+  "budget": 100000000000000.0,
+  "counter": "all-ops-v1",
+  "steps": 412,
+  "tokens": 6750208,
+  "params": 2164928,
+  "device": "cpu",
+  "train_seconds": 775.7,
+  "full_count": 99792500000000.0,
+  "artifact_bytes": 7890408,
+  "eval_seconds": 53.7,
+  "val_docs": 1000,
+  "val_tokens": 1881031,
+  "val_bytes": 4654540,
+  "nonstandard_ops": [],
+  "tokenizer": "sp1024 (default)"
+}
