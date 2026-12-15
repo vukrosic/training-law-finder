@@ -1,0 +1,12 @@
+device cpu, params 2,164,928 (1,968,320 without the embedding), budget 1e+14 FLOPs
+FLOPs per step 2.425e+11 (fast count, 1.00s), steps 412, tokens 6,750,208; total 9.989e+13, 6ND 7.972e+13, 6ND + attention 9.565e+13
+standard ops, fast count is exact
+step 0/412 loss 6.9315 flops 2.425e+11 time 2s
+step 100/412 loss 3.6946 flops 2.449e+13 time 190s
+step 200/412 loss 3.5416 flops 4.873e+13 time 378s
+step 300/412 loss 3.6527 flops 7.298e+13 time 566s
+step 400/412 loss 3.0624 flops 9.723e+13 time 755s
+step 411/412 loss 3.2893 flops 9.989e+13 time 776s
+full count 9.979e+13 (-0.10% vs fast) {"total": 99792465334916, "steps": 412, "step_kinds": 2, "per_step": [242214719767, 242215510679], "top_ops": {"mm": 83244645089280, "_scaled_dot_product_flash_attention_for_cpu_backward": 10617159155712, "_scaled_dot_product_flash_attention_for_cpu": 5308579577856, "mul": 268280273344, "add": 79663766272, "pow": 48662249472, "sum": 44065357824, "div": 27298782160, "mean": 26406813696, "clone": 25920798720, "cat": 20736638976, "silu": 13824425984}, "unknown_heavy": {}, "nonstandard": {}}
+artifact ..\..\..\..\stage6\runs\20261213_224740_760145_J04\model.xz: 7,890,408 bytes (limit 16,000,000)
+result {"val_bpb": 1.8607, "flops": 99893900000000.0, "budget": 100000000000000.0, "counter": "all-ops-v1", "steps": 412, "tokens": 6750208, "params": 2164928, "device": "cpu", "train_seconds": 775.7, "full_count": 99792500000000.0, "artifact_bytes": 7890408, "eval_seconds": 53.7, "val_docs": 1000, "val_tokens": 1881031, "val_bytes": 4654540, "nonstandard_ops": []}

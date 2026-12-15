@@ -23,6 +23,12 @@ M4 and only has to stay at 163 s or less; it does not change the ranking.
   [bigram-ve-3layers](records/2026-11-28_bigram-ve-3layers/) 1.8273 (2,197 s, never rerun).
 - Review of all records: [REVIEW.md](REVIEW.md).
 
+### Unranked candidate awaiting an M4 rerun
+
+| CPU bpb | candidate | who | change | date | train time (M4) |
+|---|---|---|---|---|---|
+| 1.8607 | [rmsnorm-lr-0025](records/2026-12-13_rmsnorm-lr-0025/) | rea121169-web | RMSNorm gain LR 0.04 to 0.0025 | 2026-12-13 | pending |
+
 ## Start here
 
 ```bash

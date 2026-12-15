@@ -58,7 +58,7 @@ after orthogonalizing, Shampoo and NorMuon statistic memory). What helped is sha
 
 | idea | best setting (and the other settings tried) | Δ bpb | verdict | date |
 |---|---|---|---|---|
-| lr of the RMSNorm gains (Adam), down from 0.04 | 0.02 (0.08: +0.017); 0.01 and 0 not run; full validation not run | -0.0094 | better | 2026-12-05 |
+| lr of the RMSNorm gains (Adam), down from 0.04 | 0.02 (0.08: +0.017), 0.01 and 0 not run in this screen. See the [full CPU comparison at 0.0025](records/2026-12-13_rmsnorm-lr-0025/) below. | -0.0094 | better | 2026-12-05 |
 | cap every block-matrix row norm after each step | radius 2.4 (2.0: +0.0005; 2.4 with lr 0.13: -0.0005); trained rows have norm 1.6-2.3 | -0.0011 | tie | 2026-12-05 |
 | keep every block-matrix row on a sphere | radius 2 (radius 0.58: +0.09) | +0.016 | worse | 2026-12-05 |
 | Sinkhorn instead of Newton-Schulz (no orthogonalization) | momentum 0.3 (lr 0.05, 0.1, 0.2; momentum 0.5, 0.9; sign(m) first: +0.12) | +0.094 | worse | 2026-12-05 |
@@ -72,9 +72,9 @@ after orthogonalizing, Shampoo and NorMuon statistic memory). What helped is sha
 
 Lesson: equal singular values (Newton-Schulz) are needed; equal rows and columns on their own are far worse.
 
-Open leads (2026-12-05):
-- lr of the RMSNorm gains 0.02 on top of muon-sinkhorn-norm: -0.0094 on 200 docs. Still to run: 0.01 and 0, then
-  a full run on all 1,000 docs (a record needs 1.8696 or lower).
+Open leads:
+- RMSNorm gain LR follow-up (2026-12-13, CPU FP32, seed 0, all 1,000 docs, 1e14 FLOPs).
+  LR 0.0025 gave 1.8607 vs 1.8753 for the matched 0.04 control (-0.0146 bpb). M4 rerun pending.
 - Training time: timed in turns against the baseline on the M4 (fresh process per round, fastest of 4 rounds of 20
   steps), muon-momentum-0.6 trains in 0.99-1.00x the baseline's time and muon-sinkhorn-norm in 1.06-1.12x (the
   Sinkhorn rounds add many small kernels per matrix). Identical scripts measure 0.97-1.04x.
